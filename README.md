@@ -1,0 +1,14 @@
+# Popote
+
+Nos menus de la semaine, avec la liste de courses qui se remplit toute seule.
+
+- 333 recettes originales, classées par envie (street food, végétarien, plein de légumes…) et par saison.
+- Une semaine réglable, à remplir soi-même ou à faire proposer.
+- Une liste de courses rangée par rayon, avec les produits récurrents et les cartes de fidélité.
+- Un partage entre deux téléphones par Firebase Realtime Database.
+
+Aucune donnée personnelle n'est dans ce dépôt : les menus, listes et cartes restent sur les téléphones et dans la base Firebase du foyer.
+
+Ajouter une recette : une ligne dans `js/recettes.js` (le format est expliqué en haut du fichier), avec les ingrédients de `js/ingredients.js`.
+
+Bibliothèques embarquées dans `lib/` : ZXing (Apache 2.0), JsBarcode (MIT), qrcode-generator (MIT). Polices : Bricolage Grotesque et Instrument Sans (OFL).

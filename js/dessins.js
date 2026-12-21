@@ -1,0 +1,70 @@
+// Dessine chaque plat vu de dessus, à partir d'une forme et de quelques couleurs.
+(function () {
+  const C = { r: '#D8412F', o: '#EE8B2D', j: '#F3C244', v: '#7DB64A', V: '#2F7443', b: '#A5653A', B: '#5E3524', c: '#F6E3B8', w: '#FCF8EE', p: '#F29A86', m: '#7A3B66', n: '#2C2B33', d: '#E0A44A' };
+  const hasard = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = Math.imul(h ^ h >>> 15, 1 | h); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  const f = n => n.toFixed(1);
+  const rond = (x, y, r, c, plus = '') => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" ${plus}/>`;
+  const blob = (x, y, r, c, R, plus = '') => {
+    const n = 7, p = []; const dec = R() * 6;
+    for (let i = 0; i < n; i++) { const a = dec + i / n * 6.283, k = r * (.82 + R() * .34); p.push([x + Math.cos(a) * k, y + Math.sin(a) * k]); }
+    let d = ''; for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; d += (i ? 'Q' + f(a[0]) + ' ' + f(a[1]) + ' ' : 'M' + f((p[n - 1][0] + a[0]) / 2) + ' ' + f((p[n - 1][1] + a[1]) / 2) + 'Q' + f(a[0]) + ' ' + f(a[1]) + ' ') + f(m[0]) + ' ' + f(m[1]); }
+    return `<path d="${d}Z" fill="${c}" ${plus}/>`;
+  };
+  const feuille = (x, y, a, l, c) => `<path transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" d="M0 ${-l}Q${f(l * .6)} 0 0 ${l}Q${f(-l * .6)} 0 0 ${-l}Z" fill="${c}"/><path transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" d="M0 ${f(-l * .7)}V${f(l * .7)}" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>`;
+  const semis = (R, n, rayon, fn, cx = 100, cy = 100) => { let s = ''; for (let i = 0; i < n; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * rayon; s += fn(cx + Math.cos(a) * d, cy + Math.sin(a) * d, i); } return s; };
+  const assiette = (r = 84) => rond(100, 104, r, '#0B1B33', 'opacity=".13"') + rond(100, 100, r, '#FFFFFF') + rond(100, 100, r - 5, 'none', 'stroke="#2446B8" stroke-width="1.6" stroke-opacity=".55"') + rond(100, 100, r * .74, '#F1F4F8');
+  const bolVide = (c) => rond(100, 105, 80, '#0B1B33', 'opacity=".14"') + rond(100, 100, 80, '#2446B8') + rond(100, 100, 74, '#FFFFFF') + rond(100, 100, 68, c);
+  const herbes = (R, r = 40, n = 7) => semis(R, n, r, (x, y) => feuille(x, y, R() * 360, 4 + R() * 3, R() > .4 ? '#3E8E41' : '#7DB64A'));
+
+  const F = {
+    assiette(R, k) { let s = assiette();
+      s += blob(76, 84, 27, k[2], R) + semis(R, 9, 20, (x, y) => rond(x, y, 3.2, '#fff', 'opacity=".28"'), 76, 84);
+      s += semis(R, 8, 21, (x, y) => blob(x, y, 9, k[1], R, 'stroke="#fff" stroke-opacity=".25"'), 112, 74);
+      s += blob(108, 122, 31, k[0], R) + blob(103, 117, 21, '#fff', R, 'opacity=".16"') + [0, 1, 2].map(i => `<path d="M${88 + i * 13} 140l14-34" stroke="#3b1d10" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/>`).join('');
+      return s + herbes(R, 38, 5); },
+    bol(R, k) { let s = bolVide(k[0]) + rond(100, 100, 56, '#fff', 'opacity=".09"');
+      s += `<path d="M62 96q20-26 42-6t34-10" fill="none" stroke="${k[2]}" stroke-width="7" stroke-linecap="round" opacity=".9"/>`;
+      return s + semis(R, 15, 48, (x, y, i) => i % 3 ? rond(x, y, 3 + R() * 4, k[1]) : blob(x, y, 7, k[2], R)) + herbes(R, 42, 6); },
+    pates(R, k) { let s = assiette();
+      for (let i = 0; i < 26; i++) { const a = R() * 360, r = 12 + R() * 38; s += `<ellipse cx="100" cy="100" rx="${f(r)}" ry="${f(r * (.72 + R() * .3))}" transform="rotate(${f(a)} 100 100)" fill="none" stroke="${i % 3 ? '#F2CF73' : '#E3B24C'}" stroke-width="4.6" stroke-dasharray="${f(r * 4)} ${f(r * .9)}"/>`; }
+      s += blob(100, 98, 25, k[0], R, 'opacity=".95"') + semis(R, 10, 25, (x, y) => blob(x, y, 6, k[1], R)) + semis(R, 9, 36, (x, y) => rond(x, y, 2.6, k[2]));
+      return s + herbes(R, 24, 5); },
+    riz(R, k) { let s = bolVide('#EDE7D6') + blob(78, 92, 38, '#FFFDF6', R);
+      s += semis(R, 46, 34, (x, y) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="3.4" ry="1.4" transform="rotate(${f(R() * 180)} ${f(x)} ${f(y)})" fill="#DCD3BA"/>`, 78, 92);
+      s += blob(118, 110, 38, k[0], R) + semis(R, 11, 31, (x, y, i) => blob(x, y, 8, i % 2 ? k[1] : k[2], R, 'stroke="#fff" stroke-opacity=".2"'), 118, 110);
+      return s + herbes(R, 40, 6); },
+    gratin(R, k) { let s = `<rect x="16" y="46" width="168" height="118" rx="26" fill="#0B1B33" opacity=".13"/><rect x="4" y="82" width="192" height="36" rx="16" fill="#1D3A9B"/><rect x="16" y="40" width="168" height="118" rx="26" fill="#2446B8"/><rect x="24" y="48" width="152" height="102" rx="20" fill="${k[0]}"/>`;
+      for (let i = 0; i < 17; i++) s += blob(40 + R() * 120, 62 + R() * 74, 8 + R() * 9, k[i % 3], R, 'stroke="#7a3d12" stroke-opacity=".12"');
+      for (let i = 0; i < 15; i++) s += blob(36 + R() * 128, 60 + R() * 78, 3 + R() * 5, '#C97A2B', R, 'opacity=".55"');
+      return s + herbes(R, 42, 6); },
+    tarte(R, k) { let s = rond(100, 105, 84, '#0B1B33', 'opacity=".13"'); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; s += rond(100 + Math.cos(a) * 75, 100 + Math.sin(a) * 75, 9.5, i % 2 ? '#D9994A' : '#E3AA5C'); }
+      s += rond(100, 100, 74, '#E3AA5C') + rond(100, 100, 67, k[0]) + semis(R, 20, 55, (x, y, i) => i % 2 ? blob(x, y, 8, k[1], R) : rond(x, y, 6, k[2], 'stroke="#fff" stroke-opacity=".3"')) + semis(R, 9, 58, (x, y) => blob(x, y, 5, '#C97A2B', R, 'opacity=".45"'));
+      return s + '<path d="M100 100L100 24M100 100L166 138" stroke="#fff" stroke-width="2.5" opacity=".75"/>' + herbes(R, 45, 5); },
+    pizza(R, k) { let s = rond(100, 105, 86, '#0B1B33', 'opacity=".13"') + rond(100, 100, 86, '#D9984A') + rond(100, 100, 81, '#E8B468') + semis(R, 9, 4, (x, y, i) => rond(100 + Math.cos(i * .7 + R()) * 78, 100 + Math.sin(i * .7 + R() * .2) * 78, 3 + R() * 3, '#B8732E', 'opacity=".55"')) + rond(100, 100, 71, k[0]);
+      s += semis(R, 11, 54, (x, y) => blob(x, y, 11, '#FFF6DF', R)) + semis(R, 11, 56, (x, y) => rond(x, y, 7.5, k[2], 'stroke="#000" stroke-opacity=".12"')) + semis(R, 10, 56, (x, y) => blob(x, y, 6, k[1], R));
+      return s + '<path d="M22 100H178M61 33L139 167M139 33L61 167" stroke="#8b4a17" stroke-opacity=".28" stroke-width="2"/>' + herbes(R, 50, 6); },
+    burger(R, k) { let s = '<ellipse cx="100" cy="170" rx="82" ry="11" fill="#0B1B33" opacity=".13"/><ellipse cx="100" cy="163" rx="84" ry="10" fill="#fff"/><ellipse cx="100" cy="162" rx="84" ry="10" fill="none" stroke="#2446B8" stroke-opacity=".5" stroke-width="1.6"/>';
+      s += '<path d="M42 136h116v10q0 14-16 14H58q-16 0-16-14Z" fill="#D9954A"/>';
+      s += `<path d="M36 132q8-10 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0v6H36Z" fill="${k[2]}"/><rect x="40" y="110" width="120" height="21" rx="10" fill="${k[0]}"/><path d="M40 108h120l-16 13-14-9-18 14-20-14-20 9Z" fill="${k[3] || '#F3C244'}"/><rect x="46" y="97" width="108" height="12" rx="6" fill="${k[1]}"/>`;
+      s += '<path d="M40 97Q38 42 100 42t60 55Z" fill="#E3A354"/><path d="M52 82Q58 54 92 50" stroke="#fff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linecap="round"/>';
+      for (let i = 0; i < 13; i++) { const x = 60 + R() * 80, y = 54 + R() * 30; s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="3.4" ry="2" transform="rotate(${f(R() * 90)} ${f(x)} ${f(y)})" fill="#FFF3D6"/>`; } return s; },
+    sandwich(R, k) { let s = assiette(88) + '<g transform="rotate(-24 100 100)"><rect x="20" y="69" width="160" height="66" rx="32" fill="#C98439"/><rect x="26" y="66" width="148" height="28" rx="14" fill="#E3A85A"/>';
+      for (let i = 0; i < 12; i++) s += blob(36 + i * 11.6, 100 + R() * 6, 11, k[i % k.length], R);
+      s += '<rect x="24" y="108" width="152" height="27" rx="13" fill="#DB9A49"/>'; for (let i = 0; i < 5; i++) s += `<path d="M${46 + i * 25} 113l12 16" stroke="#F8DCA6" stroke-width="4" stroke-linecap="round"/>`; return s + '</g>'; },
+    tacos(R, k) { let s = assiette(88); [[-26, 62], [0, 100], [26, 138]].forEach(([a, x]) => { s += `<g transform="translate(${x} 102) rotate(${a * .5})"><path d="M-24-42Q22-40 24 0T-24 42Z" fill="#D9A24B"/>`; for (let i = 0; i < 11; i++) s += blob(-16 + R() * 15, -36 + i * 7, 7.5, k[i % k.length], R); s += '<path d="M-13-42Q28-38 28 0T-13 42Q4 0-13-42Z" fill="#F0C873"/>' + [0, 1, 2, 3].map(() => rond(8 + R() * 12, -22 + R() * 44, 2.2, '#C98A35', 'opacity=".7"')).join('') + '</g>'; }); return s; },
+    pita(R, k) { let s = assiette(88) + '<path d="M34 92a66 60 0 0 0 132 0Z" fill="#E9C285"/>'; for (let i = 0; i < 16; i++) s += blob(44 + (i % 8) * 16, i < 8 ? 84 : 72 + R() * 8, 13, k[i % k.length], R); s += '<path d="M32 90q68 26 136 0a68 66 0 0 1-136 0Z" fill="#F0D09A"/>' + semis(R, 9, 28, (x, y) => blob(x, y, 5, '#C98A35', R, 'opacity=".45"'), 100, 126); return s; },
+    brochette(R, k) { let s = assiette(88); [70, 100, 130].forEach(y => { s += `<g transform="rotate(-14 100 100)"><path d="M20 ${y}H182" stroke="#B98B52" stroke-width="3.5" stroke-linecap="round"/>`; for (let i = 0; i < 6; i++) s += `<rect x="${40 + i * 20}" y="${y - 11}" width="18" height="22" rx="6" fill="${k[i % 3]}"/><path d="M${44 + i * 20} ${y + 5}l9-11" stroke="#40210f" stroke-opacity=".3" stroke-width="2.4"/>`; s += '</g>'; }); return s + herbes(R, 50, 6); },
+    salade(R, k) { let s = bolVide('#DCEBC4'); s += semis(R, 24, 54, (x, y, i) => feuille(x, y, R() * 360, 15 + R() * 8, ['#7DB64A', '#A5CE6B', '#4B9347'][i % 3])); return s + semis(R, 19, 50, (x, y, i) => i % 3 ? blob(x, y, 8, k[i % 3], R, 'stroke="#fff" stroke-opacity=".3"') : rond(x, y, 8, k[0], 'stroke="#fff" stroke-opacity=".3"')); },
+    cocotte(R, k) { let s = rond(100, 106, 80, '#0B1B33', 'opacity=".15"') + '<rect x="6" y="80" width="188" height="40" rx="18" fill="#B5322A"/>' + rond(100, 100, 80, '#D8412F') + rond(100, 100, 70, '#F6EFE3') + rond(100, 100, 66, '#8A4526') + rond(100, 100, 66, k[0], 'opacity=".5"');
+      return s + semis(R, 19, 50, (x, y, i) => blob(x, y, 11 + R() * 4, k[i % 3], R, 'stroke="#fff" stroke-opacity=".18" stroke-width="1.5"')) + herbes(R, 48, 7); },
+    bowl(R, k) { let s = bolVide('#F6F1E4'); const n = k.length; k.forEach((c, i) => { const a = i / n * 6.283 - 1.1, b = (i + 1) / n * 6.283 - 1.1, m = (a + b) / 2; s += `<path d="M100 100L${f(100 + 66 * Math.cos(a))} ${f(100 + 66 * Math.sin(a))}A66 66 0 0 1 ${f(100 + 66 * Math.cos(b))} ${f(100 + 66 * Math.sin(b))}Z" fill="${c}"/>`; s += semis(R, 8, 19, (x, y) => i % 2 ? blob(x, y, 6, '#fff', R, 'opacity=".26"') : rond(x, y, 4.5, '#000', 'opacity=".08"'), 100 + 42 * Math.cos(m), 100 + 42 * Math.sin(m)); });
+      return s + rond(100, 100, 17, '#fff') + rond(100, 100, 13, '#F3E9CF') + herbes(R, 13, 4); },
+    wok(R, k) { let s = '<g transform="rotate(-38 100 100)"><rect x="170" y="91" width="34" height="18" rx="8" fill="#5E3524"/></g>' + rond(100, 105, 82, '#0B1B33', 'opacity=".14"') + rond(100, 100, 82, '#2C2F3A') + rond(100, 100, 74, '#3D414F');
+      for (let i = 0; i < 12; i++) { const r = 20 + R() * 38; s += `<ellipse cx="100" cy="102" rx="${f(r)}" ry="${f(r * .8)}" transform="rotate(${f(R() * 360)} 100 100)" fill="none" stroke="#EFCB7C" stroke-width="4" stroke-dasharray="${f(r * 2)} ${f(r * 1.8)}"/>`; }
+      return s + semis(R, 25, 53, (x, y, i) => i % 4 ? blob(x, y, 9, k[i % 3], R, 'stroke="#fff" stroke-opacity=".2"') : feuille(x, y, R() * 360, 10, '#4B9347')); },
+    roti(R, k) { let s = '<rect x="12" y="42" width="176" height="126" rx="16" fill="#0B1B33" opacity=".14"/><rect x="12" y="36" width="176" height="126" rx="16" fill="#59606E"/><rect x="20" y="44" width="160" height="110" rx="10" fill="#F4EBD9"/>';
+      for (let i = 0; i < 26; i++) { const x = 34 + R() * 132, y = 56 + R() * 86; s += R() > .5 ? blob(x, y, 9, k[1 + i % (k.length - 1)], R) : `<rect x="${f(x - 9)}" y="${f(y - 5)}" width="19" height="10" rx="4" transform="rotate(${f(R() * 180)} ${f(x)} ${f(y)})" fill="${k[1 + i % (k.length - 1)]}"/>`; }
+      [[66, 82], [120, 78], [92, 122], [146, 120]].forEach(([x, y]) => { s += blob(x, y, 19, k[0], R, 'stroke="#fff" stroke-opacity=".3"') + blob(x - 4, y - 4, 10, '#fff', R, 'opacity=".18"'); }); return s + herbes(R, 45, 7); }
+  };
+  window.dessinPlat = (r) => { const R = hasard(r.id), k = [...r.coul].map(c => C[c]); while (k.length < 3) k.push(k[0]); return `<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">${(F[r.dessin] || F.assiette)(R, k)}</svg>`; };
+})();
