@@ -1,5 +1,5 @@
 // Garde l'appli utilisable sans réseau (au fond du magasin). Le réseau passe en premier pour rester à jour.
-const CACHE = 'popote-1';
+const CACHE = 'popote-2';
 const FICHIERS = ['./', 'style.css', 'manifest.webmanifest', 'js/ingredients.js', 'js/recettes.js', 'js/familles.js', 'js/produits.js', 'js/base.js', 'js/dessins.js', 'js/synchro.js', 'js/app.js', 'lib/qrcode.js', 'lib/jsbarcode.min.js', 'lib/zxing.min.js', 'polices/bricolage-grotesque-latin-wght-normal.woff2', 'polices/instrument-sans-latin-wght-normal.woff2', 'icones/icone-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('popote-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
