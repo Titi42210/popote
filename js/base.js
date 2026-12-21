@@ -1,8 +1,16 @@
 // Transforme les textes de données en recettes utilisables.
 (function () {
   const RAYONS = { L: 'Fruits et légumes', A: 'Boulangerie', B: 'Boucherie', P: 'Poissonnerie', C: 'Crèmerie et frais', E: 'Épicerie', M: 'Cuisines du monde', G: 'Petit-déjeuner et goûter', S: 'Surgelés', V: 'Boissons', H: 'Hygiène et beauté', N: 'Entretien', K: 'Bébé', Z: 'Animaux', D: 'Maison et divers', X: 'À vérifier dans le placard' };
-  const ENVIES = { street: 'Street food', veggie: 'Végétarien', sain: 'Sain et léger', legumes: 'Plein de légumes', sansviande: 'Sans viande', rapide: 'Rapide', budget: 'Petit budget', enfants: 'Pour les enfants', reconfort: 'Réconfortant', monde: 'Cuisine du monde', epice: 'Épicé', avance: 'Préparé d’avance' };
-  const CODES = { s: 'street', l: 'sain', k: 'enfants', r: 'reconfort', b: 'budget', m: 'monde', i: 'epice', a: 'avance' };
+  const ENVIES = { street: 'Street food', veggie: 'Végétarien', sain: 'Sain et léger', legumes: 'Plein de légumes', sansviande: 'Sans viande', rapide: 'Rapide', simple: 'Goûts simples', budget: 'Petit budget', enfants: 'Pour les enfants', reconfort: 'Réconfortant', epice: 'Épicé', avance: 'Préparé d’avance' };
+  const CUISINES = { orient: 'Maghreb et Orient', asie: 'Asie', amerique: 'Amérique', est: 'Europe de l’Est', mediterranee: 'Italie, Grèce, Espagne', inde: 'Inde', afrique: 'Afrique et îles' };
+  // Types de plats, pour chercher « une pizza » ou « du poulet ».
+  const TYPES = {
+    poulet: ['Poulet', r => ['poulet', 'cuissepoulet', 'pouletentier'].some(k => r.ing[k])], pizza: ['Pizzas', r => r.dessin === 'pizza'], quiche: ['Quiches et tartes', r => /^(Quiche|Tarte)/.test(r.nom)],
+    feuillete: ['Feuilletés', r => r.ing.patefeuilletee && !/^Tarte/.test(r.nom)], pates: ['Pâtes', r => ['spaghetti', 'penne', 'tagliatelle', 'coquillettes', 'lasagne', 'gnocchi', 'ravioles'].some(k => r.ing[k])], nouilles: ['Nouilles et riz', r => ['nouilleoeuf', 'nouilleriz', 'riz', 'rizrond'].some(k => r.ing[k])],
+    saumon: ['Saumon', r => r.ing.saumon || r.ing.saumonfume], poisson: ['Poisson et fruits de mer', r => r.principal === 'P'], boeuf: ['Bœuf', r => ['boeufhache', 'boeufbraiser', 'steak'].some(k => r.ing[k])], couscous: ['Couscous et semoule', r => r.dessin === 'couscous' || /^Couscous/.test(r.nom)], tajine: ['Tajines', r => /^Tajine/.test(r.nom)], burger: ['Burgers et tacos', r => ['burger', 'sandwich', 'tacos', 'pita'].includes(r.dessin)],
+    soupe: ['Soupes', r => /^(Soupe|Velouté|Minestrone|Gaspacho|Ramen)/.test(r.nom)], salade: ['Salades', r => r.dessin === 'salade'], gratin: ['Gratins et lasagnes', r => /^(Gratin|Lasagnes|Parmentier|Hachis|Tartiflette)/.test(r.nom)], oeuf: ['Œufs et omelettes', r => (r.ing.oeuf || 0) >= 6]
+  };
+  const CODES = { s: 'street', l: 'sain', k: 'enfants', r: 'reconfort', b: 'budget', m: 'monde', j: 'asie', u: 'simple', A: 'amerique', E: 'est', O: 'orient', G: 'mediterranee', I: 'inde', F: 'afrique', i: 'epice', a: 'avance' };
   const ING = {};
   window.INGREDIENTS_TXT.trim().split('\n').forEach(l => { const [id, un, des, unite, rayon, g, type] = l.split('|'); ING[id] = { id, un, des, unite, rayon, g: +g, type }; });
   const lireIng = t => { const o = {}; t.split(',').forEach(x => { const [k, q] = x.split(' '); o[k] = +q; }); return o; };
@@ -17,13 +25,15 @@
     R.push({ id, nom, dessin, coul, temps, saison, envies, ing, etapes, viande: viande.length > 0, principal, famille, leg: Math.round(leg) });
   }
   window.RECETTES_TXT.trim().split('\n').forEach(l => { const [id, nom, d, temps, s, env, ing, et] = l.split('|'); const [dessin, coul] = d.split(':'); ajoute(id, nom, dessin, coul, +temps, s, env, lireIng(ing), et.split(' / '), dessin); });
+  // « -X » retire une envie héritée de la famille.
+  const sansRetrait = e => { const m = e.match(/-(.)/g) || []; return m.reduce((t, x) => t.replaceAll(x, '').replaceAll(x[1], ''), e); };
   let F = null;
   window.FAMILLES_TXT.trim().split('\n').forEach(l => {
     if (!l.trim()) return;
     if (l[0] === '#') { const [id, dessin, temps, env, ing, et] = l.slice(2).split('|'); F = { id, dessin, temps: +temps, env, ing: lireIng(ing), et: et.split(' / ') }; return; }
     const [id, nom, coul, s, e, ing, geste] = l.split('|'); const [env, t] = e.split('@');
     const tout = { ...F.ing, ...lireIng(ing) }; for (const k in tout) if (!tout[k]) delete tout[k];
-    ajoute(F.id + '-' + id, nom, F.dessin, coul, t ? +t : F.temps, s, F.env + env, tout, F.et.map(x => { x = x.replace('{p}', geste); if (!tout.parmesan) x = x.replace(' Termine avec le parmesan.', ''); if (!tout.riz) x = x.replace(', et lance la cuisson du riz', '').replace(', puis sers avec le riz', ', puis sers aussitôt'); return x; }), F.dessin);
+    ajoute(F.id + '-' + id, nom, F.dessin, coul, t ? +t : F.temps, s, sansRetrait(F.env + env), tout, F.et.map(x => { x = x.replace('{p}', geste); if (!tout.parmesan) x = x.replace(' Termine avec le parmesan.', ''); if (!tout.riz) x = x.replace(', et lance la cuisson du riz', '').replace(', puis sers avec le riz', ', puis sers aussitôt'); return x; }), F.dessin);
   });
   const PRODUITS = []; window.PRODUITS_TXT.trim().split('\n').forEach(l => { const [r, t] = l.split('|'); t.split(',').forEach(x => { const [n, f] = x.split(':'); PRODUITS.push({ n, r, f: +f }); }); });
   const sansAccent = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/’/g, "'");
@@ -41,5 +51,5 @@
     return u ? t + ' ' + u + p : t;
   }
   const nomIng = (k, q) => { const i = ING[k]; return i.unite ? i.des : q >= 2 ? i.des : i.un; };
-  window.BASE = { RAYONS, ENVIES, ING, RECETTES: R, parId, PRODUITS, sansAccent, quantite, nomIng };
+  window.BASE = { RAYONS, ENVIES, CUISINES, TYPES, ING, RECETTES: R, parId, PRODUITS, sansAccent, quantite, nomIng };
 })();

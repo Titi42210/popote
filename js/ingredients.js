@@ -187,4 +187,19 @@ origan|Origan|Origan|cc|X|0|
 thym|Thym|Thym|brin|X|0|
 laurier|Feuille de laurier|Feuilles de laurier||X|0|
 muscade|Noix de muscade|Noix de muscade|pincée|X|0|
+saumonfume|Saumon fumé|Saumon fumé|g|P|1|P
+fromagefrais|Fromage frais ail et fines herbes|Fromage frais ail et fines herbes|g|C|1|
+ananas|Ananas en morceaux|Ananas en morceaux|g|E|0|
+edamame|Edamames écossés|Edamames écossés|g|S|1|
+brick|Feuille de brick|Feuilles de brick||C|0|
+miso|Pâte de miso|Pâte de miso|cs|M|0|
+saucehuitre|Sauce huître|Sauce huître|cs|M|0|P
+artichaut|Cœur d’artichaut|Cœurs d’artichaut|g|S|1|v
+bananeplantain|Banane plantain|Bananes plantain||L|0|
+abricotsec|Abricots secs|Abricots secs|g|E|0|
+aneth|Aneth|Aneth|bouquet|L|0|
+siroperable|Sirop d’érable|Sirop d’érable|cs|E|0|
+choucroute|Choucroute cuite|Choucroute cuite|g|C|1|v
+saucissefumee|Saucisse fumée|Saucisses fumées||B|250|C
+sarrasin|Graines de sarrasin|Graines de sarrasin|g|E|1|
 `;

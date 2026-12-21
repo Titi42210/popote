@@ -1,5 +1,5 @@
 (function () {
-  const { RAYONS, ENVIES, ING, RECETTES, parId, PRODUITS, sansAccent, quantite, nomIng } = BASE;
+  const { RAYONS, ENVIES, CUISINES, TYPES, ING, RECETTES, parId, PRODUITS, sansAccent, quantite, nomIng } = BASE;
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
@@ -28,7 +28,7 @@
 
   // ---------- État de l'écran ----------
   let vue = 'semaine', periode = null, choix = null, nbVues = 24, rechercheProduit = '';
-  let filtre = { q: '', envies: new Set(), saison: true, fav: false };
+  let filtre = { q: '', type: '', cuisine: '', envies: new Set(), saison: true, fav: false };
   const P = () => periode || debutDe(aujourdhui());
   const repas = (j, m) => E().plan?.[j]?.[m];
   const nomMoment = { m: 'Midi', s: 'Soir' };
@@ -83,7 +83,12 @@
 
   // ---------- Morceaux d'interface ----------
   const duree = t => t < 60 ? t + ' min' : Math.floor(t / 60) + ' h' + (t % 60 ? ' ' + String(t % 60).padStart(2, '0') : '');
-  const puces = (choisis, act) => Object.keys(ENVIES).map(e => `<button class="puce" data-act="${act}" data-v="${e}" aria-pressed="${choisis.has(e)}">${ENVIES[e]}</button>`).join('');
+  const TOUTES = { ...ENVIES, ...CUISINES };
+  const puces = (choisis, act, noms = ENVIES) => Object.keys(noms).map(e => `<button class="puce" data-act="${act}" data-v="${e}" aria-pressed="${choisis.has(e)}">${noms[e]}</button>`).join('');
+  const nappe = r => 'image nappe' + r.ordre % 4;
+  // Un plat représentatif pour illustrer chaque catégorie.
+  const VITRINE = { poulet: 'poulet-roti', pizza: 'pizza-reine', quiche: 'quiche-tomate-mozza', feuillete: 'feuillete-jambon-fromage', pates: 'bolognaise', nouilles: 'nouilles-crevette', saumon: 'saumon-laque', poisson: 'lieu-lentilles', boeuf: 'boeuf-bourguignon', couscous: 'couscous-legumes', tajine: 'tajine-poulet-abricots', burger: 'burger-maison', soupe: 'soupe-potimarron', salade: 'salade-grecque', gratin: 'lasagnes', oeuf: 'shakshuka' };
+  const tuiles = () => `<div class="tuiles">${Object.keys(TYPES).map(t => `<button data-act="type" data-v="${t}" aria-pressed="${filtre.type === t}"><span>${dessinPlat(parId[VITRINE[t]] || RECETTES.find(TYPES[t][1]))}</span>${TYPES[t][0]}</button>`).join('')}</div>`;
   const pas = (v, act, plus = '') => `<div class="pas" ${plus}><button data-act="${act}" data-d="-1" aria-label="Moins">${icone('moins')}</button><b>${v}</b><button data-act="${act}" data-d="1" aria-label="Plus">${icone('plus')}</button></div>`;
   const etatSynchro = () => ({ seul: ['', 'Sur ce téléphone seulement'], ok: ['ok', MEMOIRE.attente ? 'Envoi en cours…' : 'À jour avec le foyer'], attente: ['', 'Connexion au foyer…'], horsligne: ['non', 'Hors ligne, tout sera envoyé au retour du réseau'], refus: ['non', 'Accès au foyer refusé, vérifie les règles Firebase'] }[MEMOIRE.statut]);
   const entetePeriode = () => { const p = P(), f = decale(p, longueur() - 1), n = ecart(p, debutDe(aujourdhui())) / 7; const t = n === 0 ? 'Cette semaine' : n === 1 ? 'Semaine prochaine' : n === -1 ? 'Semaine dernière' : `Semaine du ${court(p)}`; return `<div class="periode"><button class="rond" data-act="periode" data-d="-7" aria-label="Semaine précédente">${icone('gauche')}</button><div><h1>${t}</h1><p>${JOURS[date(p).getDay()]} ${court(p)} au ${JOURS[date(f).getDay()]} ${court(f)}</p></div><button class="rond" data-act="periode" data-d="7" aria-label="Semaine suivante">${icone('droite')}</button></div>`; };
@@ -95,12 +100,22 @@
     if (x?.t) return `<button class="plat libre" data-act="choisir" data-j="${j}" data-m="${m}"><span class="txt"><small>${nomMoment[m]}</small><b>${h(x.t)}</b></span></button>`;
     return `<button class="vide" data-act="choisir" data-j="${j}" data-m="${m}">${icone('plus')}<span>${nomMoment[m]}</span></button>`;
   }
+  // Le prochain repas, en grand : le midi jusqu'à 14 h, puis le soir.
+  function aLaUne() {
+    const j = aujourdhui(); if (!jours(P()).includes(j)) return '';
+    const m = new Date().getHours() < 14 && parId[repas(j, 'm')?.r] ? 'm' : 's', x = repas(j, m), r = x && parId[x.r], quand = m === 'm' ? 'Ce midi' : 'Ce soir';
+    if (r) return `<button class="une ${nappe(r)}" data-act="ouvrir" data-id="${r.id}" data-j="${j}" data-m="${m}"><span><small>${quand}</small><b>${h(r.nom)}</b><i>${duree(r.temps)} · ${x.n || 4} personnes</i></span>${dessinPlat(r)}</button>`;
+    if (x) return '';
+    const idee = trouverIdee(j); return `<div class="une vide-une image nappe0"><span><small>Ce soir, pourquoi pas</small><b>${h(idee.nom)}</b><i>${duree(idee.temps)}</i><span class="deux"><button class="bouton" data-act="adopter" data-id="${idee.id}" data-j="${j}">D’accord</button><button class="bouton second" data-act="autre-idee">Une autre</button></span></span>${dessinPlat(idee)}</div>`;
+  }
+  let tirage = 0;
+  const trouverIdee = j => { const t = RECETTES.filter(r => autorisee(r) && deSaison(r, saisonDe(j)) && r.temps <= 35); return (t.length ? t : RECETTES)[(date(j).getDate() * 37 + date(j).getMonth() * 11 + tirage * 53) % (t.length || RECETTES.length)]; };
   function vueSemaine() {
     const js = jours(P()), a = aujourdhui(), n = js.reduce((s, j) => s + ['m', 's'].filter(m => repas(j, m)).length, 0);
     const l = liste(P());
-    return `${entetePeriode()}
+    return `${entetePeriode()}${aLaUne()}
     <div class="actions"><button class="bouton" data-act="composer">${icone('de')} ${n ? 'Compléter ma semaine' : 'Composer ma semaine'}</button><button class="bouton second pour-mobile" data-act="aller" data-v="courses">${icone('courses')} ${l.items.length - l.faits} article${l.items.length - l.faits > 1 ? 's' : ''}</button></div>
-    <div class="duo"><div class="jours">${js.map(j => `<section class="jour${j === a ? ' actuel' : ''}${j < a ? ' passe' : ''}"><h2><span>${JOURS[date(j).getDay()].slice(0, 3)}.</span><b>${date(j).getDate()}</b></h2>${caseRepas(j, 'm')}${caseRepas(j, 's')}</section>`).join('')}</div>
+    <div class="duo"><div class="jours">${js.map(j => `<section class="jour${j === a ? ' actuel' : ''}${j < a ? ' passe' : ''}"><h2><span>${JOURS[date(j).getDay()].slice(0, 3)}.</span><b>${date(j).getDate()}</b></h2><div class="repas${!repas(j, 'm') && !repas(j, 's') ? ' libres' : ''}">${caseRepas(j, 'm')}${caseRepas(j, 's')}</div></section>`).join('')}</div>
     <aside class="pour-grand"><h2 class="titre2">Liste de courses</h2>${corpsListe(l)}</aside></div>`;
   }
   const ligne = x => `<li class="${x.fait ? 'fait' : ''}"><button data-act="cocher" data-t="${x.type}" data-k="${h(x.cle)}" aria-pressed="${x.fait}"><span class="boite">${icone('coche')}</span><span class="txt"><b>${h(x.nom)}</b>${x.note && !x.fait ? `<small>${h(x.note)}</small>` : ''}</span><em>${h(x.q)}</em></button>${x.type === 'p' ? `<button class="petit" data-act="oter-plus" data-k="${h(x.cle)}" aria-label="Retirer ${h(x.nom)}">${icone('croix')}</button>` : ''}</li>`;
@@ -121,16 +136,17 @@
   }
   function trouver() {
     const q = sansAccent(filtre.q.trim()).split(/\s+/).filter(Boolean), s = saisonDe(choix?.j || P());
-    return RECETTES.filter(r => autorisee(r) && (!filtre.saison || deSaison(r, s)) && (!filtre.fav || E().fav?.[r.id]) && [...filtre.envies].every(e => r.envies.has(e)) && q.every(m => r.cherche.includes(m)))
+    return RECETTES.filter(r => autorisee(r) && (!filtre.cuisine || r.envies.has(filtre.cuisine)) && (!filtre.type || TYPES[filtre.type][1](r)) && (!filtre.saison || deSaison(r, s)) && (!filtre.fav || E().fav?.[r.id]) && [...filtre.envies].every(e => r.envies.has(e)) && q.every(m => r.cherche.includes(m)))
       .sort((a, b) => (b.saison !== '*') - (a.saison !== '*') || a.ordre - b.ordre);
   }
-  const carteRecette = r => `<article class="recette"><button class="ouvre" data-act="ouvrir" data-id="${r.id}"><span class="image">${dessinPlat(r)}</span><b>${h(r.nom)}</b><i>${duree(r.temps)}${r.envies.has('veggie') ? ' · végétarien' : ''}</i></button><button class="fav" data-act="fav" data-id="${r.id}" aria-pressed="${!!E().fav?.[r.id]}" aria-label="Favori : ${h(r.nom)}">${icone('coeur')}</button></article>`;
+  const carteRecette = r => `<article class="recette"><button class="ouvre" data-act="ouvrir" data-id="${r.id}"><span class="${nappe(r)}">${dessinPlat(r)}</span><b>${h(r.nom)}</b><i>${duree(r.temps)}${r.envies.has('veggie') ? ' · végétarien' : ''}</i></button><button class="fav" data-act="fav" data-id="${r.id}" aria-pressed="${!!E().fav?.[r.id]}" aria-label="Favori : ${h(r.nom)}">${icone('coeur')}</button></article>`;
   const resultats = () => { const t = trouver(); return `<p class="compte">${t.length} recette${t.length > 1 ? 's' : ''}</p>${t.length ? `<div class="grille">${t.slice(0, nbVues).map(carteRecette).join('')}</div>${t.length > nbVues ? '<div id="suite"></div>' : ''}` : `<div class="rien"><p>Aucune recette ne réunit tous ces critères.</p><button class="bouton second" data-act="tout-voir">Effacer les filtres</button></div>`}`; };
   function vueRecettes() {
     return `${choix ? `<div class="choisir"><p>Repas du <b>${JOURS[date(choix.j).getDay()]} ${nomMoment[choix.m].toLowerCase()}</b></p><div>${['Restes', 'Restaurant', 'Invités ailleurs', 'Cantine'].map(t => `<button class="puce" data-act="libre" data-v="${t}">${t}</button>`).join('')}${repas(choix.j, choix.m) ? '<button class="puce" data-act="libre" data-v="">Laisser vide</button>' : ''}<button class="puce" data-act="annuler">Annuler</button></div></div>` : `<header class="tete"><h1>Recettes</h1></header>`}
     <div class="recherche">${icone('loupe')}<label class="cache" for="q">Chercher</label><input id="q" type="search" placeholder="Un plat, un ingrédient…" value="${h(filtre.q)}" autocomplete="off"></div>
+    ${tuiles()}
     <div class="puces">${puces(filtre.envies, 'envie')}</div>
-    <div class="puces fines"><button class="puce" data-act="saison" aria-pressed="${filtre.saison}">De saison</button><button class="puce" data-act="favoris" aria-pressed="${filtre.fav}">Mes favoris</button></div>
+    <div class="puces fines"><label class="cache" for="cuisine">Cuisine</label><select id="cuisine" class="puce" ${filtre.cuisine ? 'data-actif' : ''}><option value="">Toutes les cuisines</option>${options(CUISINES, filtre.cuisine)}</select><button class="puce" data-act="saison" aria-pressed="${filtre.saison}">De saison</button><button class="puce" data-act="favoris" aria-pressed="${filtre.fav}">Mes favoris</button></div>
     <div id="resultats">${resultats()}</div>`;
   }
   const options = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${String(v) === k ? 'selected' : ''}>${h(t)}</option>`).join('');
@@ -151,8 +167,10 @@
   }
   const VUES = { semaine: vueSemaine, recettes: vueRecettes, courses: vueCourses, foyer: vueFoyer };
   function afficher(haut) {
+    const glisse = ['.tuiles', '.puces', '.fidelite'].map(c => [c, $('#vue ' + c)?.scrollLeft || 0]);
     const a = document.activeElement, id = a?.id, sel = id && a.tagName === 'INPUT' ? [a.value, a.selectionStart] : null, placard = $('#placard')?.open;
     $('#vue').innerHTML = VUES[vue](); document.body.dataset.vue = vue;
+    if (!haut) glisse.forEach(([c, x]) => { const n = $('#vue ' + c); if (n) n.scrollLeft = x; });
     if (placard && $('#placard')) $('#placard').open = true;
     if (sel && !haut) { const n = document.getElementById(id); if (n && $('#vue').contains(n)) { n.value = sel[0]; n.focus(); try { n.setSelectionRange(sel[1], sel[1]); } catch { } } }
     document.querySelectorAll('nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === vue)); observer(); point(); if (haut) scrollTo(0, 0);
@@ -170,7 +188,7 @@
   let fiche = null;
   function panFiche() {
     const r = parId[fiche.id], n = fiche.n;
-    return `<div class="fiche"><div class="image">${dessinPlat(r)}</div><div class="corps"><h2>${h(r.nom)}</h2><p class="infos">${duree(r.temps)} · ${[...r.envies].map(e => ENVIES[e]).join(' · ')}</p>
+    return `<div class="fiche"><div class="${nappe(r)}">${dessinPlat(r)}</div><div class="corps"><h2>${h(r.nom)}</h2><p class="infos">${duree(r.temps)} · ${[...r.envies].map(e => TOUTES[e]).filter(Boolean).join(' · ')}</p>
       <div class="champ-ligne"><h3>Ingrédients</h3>${pas(n + ' pers.', 'fiche-n')}</div><ul class="ingredients">${Object.keys(r.ing).map(k => { const q = r.ing[k] * n / 4; return `<li><span>${h(nomIng(k, q))}</span><b>${quantite(k, q)}</b></li>`; }).join('')}</ul>
       <h3>Préparation</h3><ol class="etapes">${r.etapes.map(e => `<li>${h(e)}</li>`).join('')}</ol></div>
       <div class="bas">${fiche.j ? `<button class="bouton second" data-act="retirer">Retirer</button><button class="bouton second" data-act="choisir" data-j="${fiche.j}" data-m="${fiche.m}">Changer</button><button class="bouton" data-act="autre">${icone('de')} Autre idée</button>` : choix ? `<button class="bouton" data-act="prendre">Choisir pour ${JOURS[date(choix.j).getDay()]} ${nomMoment[choix.m].toLowerCase()}</button>` : `<button class="bouton" data-act="placer">${icone('plus')} Ajouter à la semaine</button>`}</div></div>`;
@@ -181,6 +199,7 @@
   const casesCompo = () => jours(P()).flatMap(j => ['m', 's'].filter(m => compo.repas === 'tous' || m === 's' || compo.repas === 'weekend' && [0, 6].includes(date(j).getDay())).map(m => ({ j, m }))).filter(c => (j => j >= aujourdhui())(c.j) && (compo.refaire || !repas(c.j, c.m)));
   const panCompo = () => { const n = casesCompo().length; return `<h2>Composer ma semaine</h2><p>Choisis vos envies, je remplis les repas avec des recettes de saison, sans répétition.</p>
     <h3>De quoi avez-vous envie ?</h3><div class="puces libre">${puces(new Set(compo.envies), 'c-envie')}</div>
+    <h3>Des cuisines en particulier ?</h3><div class="puces libre">${puces(new Set(compo.envies), 'c-envie', CUISINES)}</div>
     <h3>Repas avec viande, au maximum</h3><div class="segments">${[[0, 'Aucun'], [2, '2'], [4, '4'], [99, 'Sans limite']].map(([v, t]) => `<button data-act="c-viande" data-v="${v}" aria-pressed="${compo.viande === v}">${t}</button>`).join('')}</div>
     <h3>Repas à prévoir</h3><div class="segments">${[['soirs', 'Les soirs'], ['weekend', '+ midis du week-end'], ['tous', 'Tous']].map(([v, t]) => `<button data-act="c-repas" data-v="${v}" aria-pressed="${compo.repas === v}">${t}</button>`).join('')}</div>
     <label class="bascule"><input type="checkbox" id="refaire" ${compo.refaire ? 'checked' : ''}> Remplacer aussi les repas déjà choisis</label>
@@ -247,13 +266,14 @@
     ouvrir: d => { fiche = { id: d.id, j: d.j, m: d.m, n: d.j ? repas(d.j, d.m).n || 4 : reg().p }; ouvrirPanneau(panFiche, true); },
     'fiche-n': d => { fiche.n = Math.min(20, Math.max(1, fiche.n + +d.d)); if (fiche.j) maj({ [`plan/${fiche.j}/${fiche.m}/n`]: fiche.n }); remplir(); },
     retirer: () => { const f = fiche; fermer(); maj({ [`plan/${f.j}/${f.m}`]: null }); },
-    autre: () => { const p = proposer([{ j: fiche.j, m: fiche.m }], { envies: reg().envies || [], viande: reg().viande ?? 99 }); const x = Object.values(p)[0]; if (!x) return dire('Pas d’autre idée avec ces critères'); x.n = fiche.n; fiche.id = x.r; maj(p); remplir(); D.scrollTop = 0; },
+    autre: () => { const p = proposer([{ j: fiche.j, m: fiche.m }], { envies: (reg().envies || []).filter(e => TOUTES[e]), viande: reg().viande ?? 99 }); const x = Object.values(p)[0]; if (!x) return dire('Pas d’autre idée avec ces critères'); x.n = fiche.n; fiche.id = x.r; maj(p); remplir(); D.scrollTop = 0; },
+    adopter: d => place(d.j, 's', d.id), 'autre-idee': () => { tirage++; afficher(); },
     placer: () => ouvrirPanneau(panPlacer), prendre: () => { const c = choix; choix = null; fermer(); vue = 'semaine'; place(c.j, c.m, fiche.id, fiche.n); scrollTo(0, 0); },
     ici: d => { fermer(); place(d.j, d.m, fiche.id, fiche.n); dire(`Ajouté ${JOURS[date(d.j).getDay()]} ${nomMoment[d.m].toLowerCase()}`); },
     fav: d => maj({ ['fav/' + d.id]: E().fav?.[d.id] ? null : true }),
-    envie: d => { filtre.envies.has(d.v) ? filtre.envies.delete(d.v) : filtre.envies.add(d.v); filtrer(); }, saison: () => { filtre.saison = !filtre.saison; filtrer(); }, favoris: () => { filtre.fav = !filtre.fav; filtrer(); },
-    'tout-voir': () => { filtre = { q: '', envies: new Set(), saison: false, fav: false }; nbVues = 24; afficher(); },
-    composer: () => { const g = reg(); compo = { envies: [...(g.envies || [])], viande: g.viande === 9 ? 99 : g.viande, repas: g.repas, refaire: false }; ouvrirPanneau(panCompo); },
+    envie: d => { filtre.envies.has(d.v) ? filtre.envies.delete(d.v) : filtre.envies.add(d.v); filtrer(); }, type: d => { filtre.type = filtre.type === d.v ? '' : d.v; filtrer(); }, saison: () => { filtre.saison = !filtre.saison; filtrer(); }, favoris: () => { filtre.fav = !filtre.fav; filtrer(); },
+    'tout-voir': () => { filtre = { q: '', type: '', cuisine: '', envies: new Set(), saison: false, fav: false }; nbVues = 24; afficher(); },
+    composer: () => { const g = reg(); compo = { envies: (g.envies || []).filter(e => TOUTES[e]), viande: g.viande === 9 ? 99 : g.viande, repas: g.repas, refaire: false }; ouvrirPanneau(panCompo); },
     'c-envie': d => { compo.envies = compo.envies.includes(d.v) ? compo.envies.filter(x => x !== d.v) : [...compo.envies, d.v]; remplir(); }, 'c-viande': d => { compo.viande = +d.v; remplir(); }, 'c-repas': d => { compo.repas = d.v; remplir(); },
     'c-go': () => { const plan = proposer(casesCompo(), compo); fermer(); maj({ ...plan, 'reg/envies': compo.envies.length ? compo.envies : null, 'reg/viande': compo.viande, 'reg/repas': compo.repas }); const n = Object.keys(plan).length; dire(n ? `${n} repas proposés, touche un plat pour le changer` : 'Aucune recette ne convient, assouplis les critères'); },
     recurrents: () => { rechercheProduit = ''; ouvrirPanneau(panRecurrents); }, idee: d => { ajouteRec(d.n); remplir(); }, 'oter-rec': d => { maj({ ['rec/' + d.k]: null }); remplir(); },
@@ -274,6 +294,7 @@
     const t = e.target;
     if (t.dataset.reg) { periode = null; maj({ ['reg/' + t.dataset.reg]: +t.value }); }
     else if (t.dataset.rec) { maj({ [`rec/${t.dataset.rec}/f`]: +t.value }); remplir(); }
+    else if (t.id === 'cuisine') { filtre.cuisine = t.value; filtrer(); }
     else if (t.id === 'refaire') { compo.refaire = t.checked; remplir(); }
     else if (t.id === 'eviter' && t.value) maj({ ['evite/' + t.value]: true });
     else if (t.id === 'photo' && t.files[0]) { garde(); const u = URL.createObjectURL(t.files[0]); try { await charge('lib/zxing.min.js'); trouve(await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(u)); } catch { dire('Aucun code lisible sur cette photo. Tape le numéro.'); } URL.revokeObjectURL(u); }
