@@ -2,7 +2,7 @@
 
 Nos menus de la semaine, avec la liste de courses qui se remplit toute seule.
 
-- 808 recettes originales, classées par envie (street food, végétarien, plein de légumes…) par type de plat, par cuisine et par saison.
+- 812 recettes originales, classées par envie (street food, végétarien, plein de légumes…) par type de plat, par cuisine et par saison.
 - Une semaine réglable, à remplir soi-même ou à faire proposer.
 - Une liste de courses rangée par rayon, avec les produits récurrents et les cartes de fidélité.
 - Un partage entre deux téléphones par Firebase Realtime Database.

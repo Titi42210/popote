@@ -645,4 +645,8 @@ puree|Steak haché surgelé et purée au fromage|bjj|*|r@35|pommedeterre 1000,la
 tomate|Steak haché surgelé, sauce tomate et riz|brw|*||coulis 400,ail 1,riz 280,herbes 1|Cuis le riz. Fais frémir le coulis avec l’ail et les herbes 10 minutes, puis nappe les steaks.
 brocoli|Steak haché surgelé et brocoli gratiné|bVj|*|l@35|brocoli 2,creme 100,rape 80|Cuis le brocoli 6 minutes à l’eau, mets-le dans un plat avec la crème et l’emmental, puis gratine 10 minutes à 220 °C.
 burger|Burger express au steak haché surgelé|bjr|*|s|painburger 4,cheddar 80,tomate 1,laitue 0.5,ketchup 2,frites 500|Enfourne les frites et prépare les crudités. Toaste les pains, puis monte les burgers avec le cheddar, les steaks et le ketchup.
+
+# cake|cake|60|kba|farine 200,oeuf 4,lait 100,beurre 75,levurechimique 1|Préchauffe le four à 180 °C et beurre un moule à cake. Fais fondre le beurre et laisse-le tiédir. / Bats la farine avec la levure et les œufs. / {p} / Verse dans le moule et cuis 40 à 45 minutes. Le cake est prêt quand la lame d’un couteau ressort sèche. Attends 10 minutes avant de démouler.
+jambon-olives|Cake jambon, olives et gruyère|dpv|*||olivesvertes 200,jambonde 200,rape 150|Ajoute le beurre, le lait (8 cuillères à soupe) et le gruyère. Sale peu, poivre, puis ajoute le jambon et les olives.
+jambon-olives-mozza|Cake jambon, olives et mozzarella|dpv|*||olivesvertes 200,jambonde 200,mozzarella 0.8,rape 50|Ajoute le beurre, le lait (8 cuillères à soupe), 100 g de mozzarella bien égouttée en petits dés et le fromage râpé. Sale peu, poivre, puis ajoute le jambon et les olives. En option, ajoute quelques tomates séchées en morceaux.
 `;
