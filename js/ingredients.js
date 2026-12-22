@@ -202,4 +202,47 @@ siroperable|Sirop d’érable|Sirop d’érable|cs|E|0|
 choucroute|Choucroute cuite|Choucroute cuite|g|C|1|v
 saucissefumee|Saucisse fumée|Saucisses fumées||B|250|C
 sarrasin|Graines de sarrasin|Graines de sarrasin|g|E|1|
+fusilli|Fusilli|Fusilli|g|E|1|
+farfalle|Farfalle|Farfalle|g|E|1|
+rigatoni|Rigatoni|Rigatoni|g|E|1|
+linguine|Linguine|Linguine|g|E|1|
+cannelloni|Cannellonis à garnir|Cannellonis à garnir|g|E|1|
+crozet|Crozets|Crozets|g|E|1|
+tortellini|Tortellinis au fromage|Tortellinis au fromage|g|C|1|
+potbolo|Sauce bolognaise Barilla|Sauce bolognaise Barilla|pot|E|100|R
+potcontadino|Ragù Contadino Barilla|Ragù Contadino Barilla|pot|E|66|C
+potbasilic|Sauce tomate basilic Barilla|Sauce tomate basilic Barilla|pot|E|350|v
+potarrabbiata|Sauce arrabbiata Barilla|Sauce arrabbiata Barilla|pot|E|350|v
+potnapo|Sauce napolitaine Barilla|Sauce napolitaine Barilla|pot|E|350|v
+potricotta|Sauce tomate ricotta Barilla|Sauce tomate ricotta Barilla|pot|E|300|v
+pestorosso|Pesto rosso Barilla|Pesto rosso Barilla|g|E|1|
+pestonoix|Pesto ricotta et noix Barilla|Pesto ricotta et noix Barilla|g|E|1|
+mascarpone|Mascarpone|Mascarpone|g|C|1|
+burrata|Burrata|Burratas||C|125|
+fourme|Fourme de Montbrison ou d’Ambert|Fourme de Montbrison ou d’Ambert|g|C|1|
+sarasson|Sarasson (ou fromage blanc)|Sarasson (ou fromage blanc)|g|C|1|
+tomefraiche|Tome fraîche|Tome fraîche|g|C|1|
+montdor|Mont d’Or|Monts d’Or||C|500|
+quenelle|Quenelle nature|Quenelles nature||C|80|
+volauvent|Croûte de vol-au-vent|Croûtes de vol-au-vent||A|0|
+radis|Radis|Radis|botte|L|200|v
+flageolet|Flageolets|Flageolets|boîte|E|250|
+poivre|Poivre du moulin|Poivre du moulin|cc|X|0|
+palourde|Palourdes|Palourdes|g|P|1|P
+stjacques|Noix de Saint-Jacques|Noix de Saint-Jacques||P|30|P
+saucissoncuire|Saucisson à cuire|Saucissons à cuire||B|600|C
+diot|Diot|Diots||B|125|C
+porcdemisel|Petit salé (porc demi-sel)|Petit salé (porc demi-sel)|g|B|1|C
+rotiporc|Rôti de porc|Rôti de porc|g|B|1|C
+cotedeporc|Côte de porc|Côtes de porc||B|180|C
+boudinnoir|Boudin noir|Boudins noirs||B|125|C
+rotiboeuf|Rôti de bœuf|Rôti de bœuf|g|B|1|R
+filetboeuf|Filet de bœuf|Filet de bœuf|g|B|1|R
+gigot|Gigot d’agneau|Gigot d’agneau|g|B|1|R
+sourisagneau|Souris d’agneau|Souris d’agneau||B|350|R
+paupiette|Paupiette de veau|Paupiettes de veau||B|150|R
+lapin|Lapin en morceaux|Lapin en morceaux|g|B|1|V
+pintade|Pintade|Pintades||B|1300|V
+cuissecanard|Cuisse de canard|Cuisses de canard||B|300|V
+confitcanard|Cuisse de canard confite|Cuisses de canard confites||B|250|V
 `;
