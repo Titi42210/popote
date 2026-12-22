@@ -72,7 +72,7 @@
       const we = [0, 6].includes(date(j).getDay()), s = saisonDe(j);
       const voisins = [-1, 0, 1].flatMap(d => ['m', 's'].map(x => proches[decale(j, d) + x])).filter(Boolean);
       const juge = r => { let n = Math.random() * 3; voisins.forEach(v => { if (v.dessin === r.dessin) n -= 3; if (v.principal === r.principal && r.principal !== 'G') n -= 2; if (v.famille === r.famille) n -= 1; }); n -= Object.values(proches).filter(v => v?.principal === r.principal).length * .5; if (r.principal === 'P' && !Object.values(proches).some(v => v?.principal === 'P')) n += 1.5; if (r.saison !== '*') n += .8; if (E().fav?.[r.id]) n += 1.5; envies.forEach(e => { if (r.envies.has(e)) n += 1 / (1 + (compte[e] || 0)); }); return n; };
-      const regles = [r => autorisee(r), r => !pris.has(r.id), r => deSaison(r, s), r => !(r.viande && viande >= o.viande), r => !envies.length || envies.some(e => r.envies.has(e)), r => we || r.temps <= 50];
+      const regles = [r => autorisee(r) && !r.horsMenu, r => !pris.has(r.id), r => deSaison(r, s), r => !(r.viande && viande >= o.viande), r => !envies.length || envies.some(e => r.envies.has(e)), r => we || r.temps <= 50];
       // On respecte toujours les aliments à éviter et la limite de viande ; le reste s'assouplit si besoin.
       let poss = []; for (const lache of [[], [5], [5, 2], [5, 2, 1], [5, 2, 1, 4]]) { poss = RECETTES.filter(r => regles.every((f, i) => lache.includes(i) || f(r))); if (poss.length) break; }
       if (!poss.length) return; const r = poss.map(x => [juge(x), x]).sort((a, b) => b[0] - a[0])[0][1];
@@ -87,7 +87,7 @@
   const puces = (choisis, act, noms = ENVIES) => Object.keys(noms).map(e => `<button class="puce" data-act="${act}" data-v="${e}" aria-pressed="${choisis.has(e)}">${noms[e]}</button>`).join('');
   const nappe = r => 'image nappe' + r.ordre % 4;
   // Un plat représentatif pour illustrer chaque catégorie.
-  const VITRINE = { poulet: 'poulet-roti', pizza: 'pizza-reine', quiche: 'quiche-tomate-mozza', feuillete: 'feuillete-jambon-fromage', pates: 'bolognaise', raclette: 'raclette-gratin', pdt: 'saucisson-sarasson', nouilles: 'nouilles-crevette', saumon: 'saumon-laque', poisson: 'lieu-lentilles', boeuf: 'boeuf-bourguignon', couscous: 'couscous-legumes', tajine: 'tajine-poulet-abricots', burger: 'burger-maison', soupe: 'soupe-potimarron', salade: 'salade-grecque', gratin: 'lasagnes', oeuf: 'shakshuka' };
+  const VITRINE = { poulet: 'poulet-roti', pizza: 'pizza-reine', quiche: 'quiche-tomate-mozza', feuillete: 'feuillete-jambon-fromage', pates: 'bolognaise', raclette: 'raclette-gratin', pdt: 'saucisson-sarasson', nouilles: 'nouilles-crevette', saumon: 'saumon-laque', poisson: 'lieu-lentilles', boeuf: 'boeuf-bourguignon', couscous: 'couscous-legumes', tajine: 'tajine-poulet-abricots', burger: 'burger-maison', soupe: 'soupe-potimarron', salade: 'salade-grecque', gratin: 'lasagnes', oeuf: 'shakshuka', dessert: 'gaufres', base: 'pate-pizza' };
   const tuiles = () => `<div class="tuiles">${Object.keys(TYPES).map(t => `<button data-act="type" data-v="${t}" aria-pressed="${filtre.type === t}"><span>${dessinPlat(parId[VITRINE[t]] || RECETTES.find(TYPES[t][1]))}</span>${TYPES[t][0]}</button>`).join('')}</div>`;
   const pas = (v, act, plus = '') => `<div class="pas" ${plus}><button data-act="${act}" data-d="-1" aria-label="Moins">${icone('moins')}</button><b>${v}</b><button data-act="${act}" data-d="1" aria-label="Plus">${icone('plus')}</button></div>`;
   const etatSynchro = () => ({ seul: ['', 'Sur ce téléphone seulement'], ok: ['ok', MEMOIRE.attente ? 'Envoi en cours…' : 'À jour avec le foyer'], attente: ['', 'Connexion au foyer…'], horsligne: ['non', 'Hors ligne, tout sera envoyé au retour du réseau'], refus: ['non', 'Accès au foyer refusé, vérifie les règles Firebase'] }[MEMOIRE.statut]);
@@ -109,7 +109,7 @@
     const idee = trouverIdee(j); return `<div class="une vide-une image nappe0"><span><small>Ce soir, pourquoi pas</small><b>${h(idee.nom)}</b><i>${duree(idee.temps)}</i><span class="deux"><button class="bouton" data-act="adopter" data-id="${idee.id}" data-j="${j}">D’accord</button><button class="bouton second" data-act="autre-idee">Une autre</button></span></span>${dessinPlat(idee)}</div>`;
   }
   let tirage = 0;
-  const trouverIdee = j => { const t = RECETTES.filter(r => autorisee(r) && deSaison(r, saisonDe(j)) && r.temps <= 35); return (t.length ? t : RECETTES)[(date(j).getDate() * 37 + date(j).getMonth() * 11 + tirage * 53) % (t.length || RECETTES.length)]; };
+  const trouverIdee = j => { const t = RECETTES.filter(r => autorisee(r) && !r.horsMenu && deSaison(r, saisonDe(j)) && r.temps <= 35); return (t.length ? t : RECETTES)[(date(j).getDate() * 37 + date(j).getMonth() * 11 + tirage * 53) % (t.length || RECETTES.length)]; };
   function vueSemaine() {
     const js = jours(P()), a = aujourdhui(), n = js.reduce((s, j) => s + ['m', 's'].filter(m => repas(j, m)).length, 0);
     const l = liste(P());
@@ -181,7 +181,14 @@
   // ---------- Panneau ----------
   const D = $('#panneau'); let panneau = null;
   function ouvrirPanneau(fn, large) { panneau = fn; D.className = large ? 'large' : ''; remplir(); if (!D.open) D.showModal(); D.scrollTop = 0; }
-  const remplir = () => { D.innerHTML = `<button class="rond fermer" data-act="fermer" aria-label="Fermer">${icone('croix')}</button>${panneau()}`; };
+  // Certains navigateurs grisent les fonds blancs en mode sombre, mais ne touchent pas aux images : on dessine donc le code en image.
+  function enImage(svg) {
+    const [, , l, ht] = svg.getAttribute('viewBox').split(/[ ,]+/).map(Number), i = new Image(), c = document.createElement('canvas'), k = Math.max(1, Math.ceil(1400 / l)); c.width = l * k; c.height = ht * k; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Code à présenter');
+    const copie = svg.cloneNode(true); copie.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); copie.setAttribute('width', c.width); copie.setAttribute('height', c.height);
+    i.onload = () => { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); if (svg.isConnected) svg.replaceWith(c); };
+    i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copie));
+  }
+  const remplir = () => { D.classList.toggle('clair', panneau === panCarte || panneau === panInviter); D.innerHTML = `<button class="rond fermer" data-act="fermer" aria-label="Fermer">${icone('croix')}</button>${panneau()}`; if (D.classList.contains('clair')) D.querySelectorAll('.code svg,.qr svg').forEach(enImage); };
   const fermer = () => D.close(); D.addEventListener('close', () => { arretScan(); panneau = null; D.innerHTML = ''; }); D.addEventListener('click', e => { if (e.target === D) fermer(); });
   let bulle; function dire(t) { const b = $('#bulle'); b.textContent = t; if (b.showPopover) { try { b.hidePopover(); b.showPopover(); } catch { } } b.classList.add('vu'); clearTimeout(bulle); bulle = setTimeout(() => { b.classList.remove('vu'); try { b.hidePopover(); } catch { } }, 2800); }
 
@@ -189,7 +196,7 @@
   function panFiche() {
     const r = parId[fiche.id], n = fiche.n;
     return `<div class="fiche"><div class="${nappe(r)}">${dessinPlat(r)}</div><div class="corps"><h2>${h(r.nom)}</h2><p class="infos">${duree(r.temps)} · ${[...r.envies].map(e => TOUTES[e]).filter(Boolean).join(' · ')}</p>
-      <div class="champ-ligne"><h3>Ingrédients</h3>${pas(n + ' pers.', 'fiche-n')}</div><ul class="ingredients">${Object.keys(r.ing).map(k => { const q = r.ing[k] * n / 4; return `<li><span>${h(nomIng(k, q))}</span><b>${quantite(k, q)}</b></li>`; }).join('')}</ul>
+      <div class="champ-ligne"><h3>Ingrédients</h3>${pas(r.pieces ? Math.round(r.pieces[0] * n / 4) + ' ' + r.pieces[1] : n + ' pers.', 'fiche-n')}</div><ul class="ingredients">${Object.keys(r.ing).map(k => { const q = r.ing[k] * n / 4; return `<li><span>${h(nomIng(k, q))}</span><b>${quantite(k, q)}</b></li>`; }).join('')}</ul>${r.ing.patepizza ? `<button class="bouton second" data-act="ouvrir" data-id="pate-pizza">Faire la pâte à pizza maison</button>` : ''}
       <h3>Préparation</h3><ol class="etapes">${r.etapes.map(e => `<li>${h(e)}</li>`).join('')}</ol></div>
       <div class="bas">${fiche.j ? `<button class="bouton second" data-act="retirer">Retirer</button><button class="bouton second" data-act="choisir" data-j="${fiche.j}" data-m="${fiche.m}">Changer</button><button class="bouton" data-act="autre">${icone('de')} Autre idée</button>` : choix ? `<button class="bouton" data-act="prendre">Choisir pour ${JOURS[date(choix.j).getDay()]} ${nomMoment[choix.m].toLowerCase()}</button>` : `<button class="bouton" data-act="placer">${icone('plus')} Ajouter à la semaine</button>`}</div></div>`;
   }
@@ -224,8 +231,8 @@
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); JsBarcode(s, c.num, { format: c.fmt, displayValue: false, width: 3, height: 130, margin: 24, background: '#ffffff', lineColor: '#000000' }); s.setAttribute('viewBox', `0 0 ${parseInt(s.getAttribute('width'))} ${parseInt(s.getAttribute('height'))}`); s.removeAttribute('width'); s.removeAttribute('height'); s.removeAttribute('style'); return s.outerHTML;
   }
   let vueCarte = null;
-  const panCarte = () => { const c = toutesCartes()[vueCarte]; if (!c) return ''; let code; try { code = codeSvg(c); } catch { code = '<p>Ce code ne peut pas être dessiné. Donne le numéro à la caisse.</p>'; } return `<div class="caisse"><h2>${h(c.nom)}</h2><div class="code">${code}</div><p class="numero">${h(c.num.replace(/(\d{4})(?=\d)/g, '$1 '))}</p><p class="aide">Monte la luminosité de l’écran si la caisse a du mal à lire.</p><button class="bouton second" data-act="oter-carte">Supprimer la carte</button></div>`; };
-  const panNouvelle = () => `<h2>Ajouter une carte</h2>${brouillon.scan ? `<div class="scan"><video id="video" playsinline muted></video><i></i></div><p class="aide">Place le code-barres de la carte dans le cadre.</p><button class="bouton second" data-act="stop-scan">Taper le numéro</button>`
+  const panCarte = () => { const c = toutesCartes()[vueCarte]; if (!c) return ''; let code; try { code = codeSvg(c); } catch { code = '<p>Ce code ne peut pas être dessiné. Donne le numéro à la caisse.</p>'; } return `<div class="caisse"><h2>${h(c.nom)}</h2><div class="code">${code}</div><p class="numero">${h(c.num.replace(/(\d{4})(?=\d)/g, '$1 '))}</p><p class="aide">Si la caisse a du mal à lire, monte la luminosité et tourne le téléphone pour agrandir le code.</p><button class="bouton second" data-act="oter-carte">Supprimer la carte</button></div>`; };
+  const panNouvelle = () => `<h2>Ajouter une carte</h2>${brouillon.scan ? `<div class="scan"><video id="video" playsinline muted></video><i></i><button class="lampe" id="lampe" data-act="lampe" aria-pressed="false" hidden>Lampe</button></div><p class="aide">Place le code dans le cadre, à une quinzaine de centimètres. S’il fait sombre, allume la lampe.</p><button class="bouton second" data-act="stop-scan">Taper le numéro</button>`
     : `${brouillon.num ? '' : `<div class="actions"><button class="bouton" data-act="scan">${icone('carte')} Scanner le code-barres</button><label class="bouton second">Depuis une photo<input type="file" id="photo" accept="image/*" class="cache"></label></div>`}
     <form data-form="carte" class="forme"><label>Magasin<input name="nom" id="cnom" required maxlength="30" value="${h(brouillon.nom)}" placeholder="Super U" autocomplete="off"></label><label>Numéro de la carte<input name="num" id="cnum" required maxlength="80" value="${h(brouillon.num)}" autocomplete="off" inputmode="numeric"></label>
     <fieldset><legend>Couleur</legend><div class="couleurs">${COULEURS.map((c, i) => `<button type="button" style="background:${c}" data-act="couleur" data-v="${i}" aria-label="Couleur ${i + 1}" aria-pressed="${brouillon.coul === i}"></button>`).join('')}</div></fieldset>
@@ -234,10 +241,25 @@
   const trouve = r => { brouillon.num = r.getText(); brouillon.fmt = FORMATS[ZXing.BarcodeFormat[r.getBarcodeFormat()]] || 'CODE128'; brouillon.lu = brouillon.num; brouillon.scan = false; arretScan(); remplir(); navigator.vibrate?.(60); dire('Code lu : ' + brouillon.num); };
   async function scanner() {
     garde(); brouillon.scan = true; remplir();
-    try { await charge('lib/zxing.min.js'); if (!brouillon?.scan) return; const l = lecteur = new ZXing.BrowserMultiFormatReader(); await l.decodeFromConstraints({ video: { facingMode: 'environment', width: { ideal: 1280 } } }, $('#video'), r => { if (r && brouillon?.scan) trouve(r); }); }
+    try { await charge('lib/zxing.min.js'); if (!brouillon?.scan) return; const l = lecteur = new ZXing.BrowserMultiFormatReader(); await l.decodeFromConstraints({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }, $('#video'), r => { if (r && brouillon?.scan) trouve(r); }); if (lecteur === l) eclaircir($('#video')); }
     catch (e) { console.warn(e); if (brouillon) { arretScan(); brouillon.scan = false; remplir(); dire(e.name === 'NotAllowedError' ? 'La caméra est refusée. Autorise-la, ou tape le numéro.' : 'La caméra ne démarre pas. Tape le numéro ou choisis une photo.'); } }
   }
-  const arretScan = () => { try { lecteur?.reset(); } catch { } lecteur = null; verrou?.release?.().catch(() => { }); verrou = null; };
+  // Image trop sombre : on demande plus de lumière à la caméra, puis on éclaircit l'aperçu.
+  let piste = null, veille = 0;
+  function eclaircir(v) {
+    piste = v?.srcObject?.getVideoTracks()[0]; if (!piste) return;
+    const c = piste.getCapabilities?.() || {}, regle = o => piste?.applyConstraints({ advanced: [o] }).catch(() => { });
+    const auto = {}; ['focusMode', 'exposureMode', 'whiteBalanceMode'].forEach(k => { if (c[k]?.includes?.('continuous')) auto[k] = 'continuous'; }); if (Object.keys(auto).length) regle(auto);
+    if (c.torch) $('#lampe').hidden = false;
+    const t = document.createElement('canvas'); t.width = 32; t.height = 24; const x = t.getContext('2d', { willReadFrequently: true }); let pousse = false;
+    clearInterval(veille); veille = setInterval(() => {
+      if (!v.isConnected || !v.videoWidth) return; x.drawImage(v, 0, 0, 32, 24); const p = x.getImageData(0, 0, 32, 24).data; let s = 0; for (let i = 0; i < p.length; i += 4) s += p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11;
+      const clarte = s / (p.length / 4); v.style.filter = clarte < 100 ? `brightness(${Math.min(2.4, 115 / Math.max(clarte, 1)).toFixed(2)})` : '';
+      if (clarte < 80 && !pousse && c.exposureCompensation?.max > 0) { pousse = true; regle({ exposureCompensation: c.exposureCompensation.max * .6 }); }
+    }, 500);
+  }
+  const lampe = b => { const on = b.getAttribute('aria-pressed') !== 'true'; piste?.applyConstraints({ advanced: [{ torch: on }] }).then(() => b.setAttribute('aria-pressed', on)).catch(() => dire('La lampe ne répond pas sur ce téléphone.')); };
+  const arretScan = () => { clearInterval(veille); piste = null; try { lecteur?.reset(); } catch { } lecteur = null; verrou?.release?.().catch(() => { }); verrou = null; };
 
   // ---------- Foyer partagé ----------
   let crea = null, invit = null;
@@ -263,7 +285,7 @@
     choisir: d => { choix = { j: d.j, m: d.m }; if (D.open) fermer(); vue = 'recettes'; nbVues = 24; afficher(true); },
     annuler: () => { choix = null; vue = 'semaine'; afficher(true); },
     libre: d => { const c = choix; choix = null; vue = 'semaine'; maj({ [`plan/${c.j}/${c.m}`]: d.v ? { t: d.v } : null }); scrollTo(0, 0); },
-    ouvrir: d => { fiche = { id: d.id, j: d.j, m: d.m, n: d.j ? repas(d.j, d.m).n || 4 : reg().p }; ouvrirPanneau(panFiche, true); },
+    ouvrir: d => { fiche = { id: d.id, j: d.j, m: d.m, n: d.j ? repas(d.j, d.m).n || 4 : parId[d.id].pieces ? 4 : reg().p }; ouvrirPanneau(panFiche, true); },
     'fiche-n': d => { fiche.n = Math.min(20, Math.max(1, fiche.n + +d.d)); if (fiche.j) maj({ [`plan/${fiche.j}/${fiche.m}/n`]: fiche.n }); remplir(); },
     retirer: () => { const f = fiche; fermer(); maj({ [`plan/${f.j}/${f.m}`]: null }); },
     autre: () => { const p = proposer([{ j: fiche.j, m: fiche.m }], { envies: (reg().envies || []).filter(e => TOUTES[e]), viande: reg().viande ?? 99 }); const x = Object.values(p)[0]; if (!x) return dire('Pas d’autre idée avec ces critères'); x.n = fiche.n; fiche.id = x.r; maj(p); remplir(); D.scrollTop = 0; },
@@ -279,7 +301,7 @@
     recurrents: () => { rechercheProduit = ''; ouvrirPanneau(panRecurrents); }, idee: d => { ajouteRec(d.n); remplir(); }, 'oter-rec': d => { maj({ ['rec/' + d.k]: null }); remplir(); },
     'rec-ici': d => { const x = E().rec[d.k], p = P(); maj(estDu(x, p) ? { [`rec/${d.k}/force`]: null, [`rec/${d.k}/skip`]: p, ...(x.last === p ? { [`rec/${d.k}/last`]: x.prec || null } : {}) } : { [`rec/${d.k}/skip`]: null, [`rec/${d.k}/force`]: p }); remplir(); },
     partager: () => { const l = liste(P()).items.filter(x => !x.fait); if (!l.length) return dire('La liste est vide'); envoyer('Liste de courses', rayonsVus.filter(r => l.some(x => x.r === r)).map(r => RAYONS[r].toUpperCase() + '\n' + l.filter(x => x.r === r).map(x => '- ' + x.nom + (x.q ? ' : ' + x.q : '')).join('\n')).join('\n\n')); },
-    'nouvelle-carte': () => { brouillon = { nom: '', num: '', coul: 0, commun: true }; ouvrirPanneau(panNouvelle); }, scan: scanner, 'stop-scan': () => { arretScan(); brouillon.scan = false; remplir(); }, couleur: d => { garde(); brouillon.coul = +d.v; remplir(); },
+    'nouvelle-carte': () => { brouillon = { nom: '', num: '', coul: 0, commun: true }; ouvrirPanneau(panNouvelle); }, scan: scanner, lampe: (d, b) => lampe(b), 'stop-scan': () => { arretScan(); brouillon.scan = false; remplir(); }, couleur: d => { garde(); brouillon.coul = +d.v; remplir(); },
     carte: d => { vueCarte = d.id; ouvrirPanneau(panCarte); navigator.wakeLock?.request('screen').then(v => { if (D.open) verrou = v; else v.release(); }).catch(() => { }); },
     'oter-carte': () => { if (!E().cartes?.[vueCarte]) { const c = cartesLocales(); delete c[vueCarte]; MEMOIRE.ecrire('popote-cartes', c); fermer(); afficher(); } else { fermer(); maj({ ['cartes/' + vueCarte]: null }); } },
     personnes: d => maj({ 'reg/p': Math.min(20, Math.max(1, reg().p + +d.d)) }), evite: d => maj({ ['evite/' + d.v]: E().evite?.[d.v] ? null : true }),

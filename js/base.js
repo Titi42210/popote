@@ -5,12 +5,14 @@
   const CUISINES = { orient: 'Maghreb et Orient', asie: 'Asie', amerique: 'Amérique', est: 'Europe de l’Est', mediterranee: 'Italie, Grèce, Espagne', inde: 'Inde', afrique: 'Afrique et îles' };
   // Types de plats, pour chercher « une pizza » ou « du poulet ».
   const TYPES = {
-    poulet: ['Poulet', r => ['poulet', 'cuissepoulet', 'pouletentier'].some(k => r.ing[k])], pizza: ['Pizzas', r => r.dessin === 'pizza'], quiche: ['Quiches et tartes', r => /^(Quiche|Tarte)/.test(r.nom)],
+    poulet: ['Poulet', r => ['poulet', 'cuissepoulet', 'pouletentier'].some(k => r.ing[k])], pizza: ['Pizzas et flammekueches', r => r.dessin === 'pizza'], quiche: ['Quiches, tartes et cakes', r => /^(Quiche|Tarte|Cake)/.test(r.nom)],
     feuillete: ['Feuilletés', r => r.ing.patefeuilletee && !/^Tarte/.test(r.nom)], pates: ['Pâtes', r => ['spaghetti', 'linguine', 'penne', 'fusilli', 'farfalle', 'rigatoni', 'cannelloni', 'crozet', 'tortellini', 'tagliatelle', 'coquillettes', 'lasagne', 'gnocchi', 'ravioles'].some(k => r.ing[k])], nouilles: ['Nouilles et riz', r => ['nouilleoeuf', 'nouilleriz', 'riz', 'rizrond'].some(k => r.ing[k])],
-    raclette: ['Raclettes et fromages fondus', r => r.ing.raclette || r.ing.reblochon || r.ing.montdor || r.id === 'fondue' || r.ing.tomefraiche], saumon: ['Saumon', r => r.ing.saumon || r.ing.saumonfume], poisson: ['Poisson et fruits de mer', r => r.principal === 'P'], boeuf: ['Bœuf', r => ['boeufhache', 'boeufbraiser', 'steak', 'rotiboeuf', 'filetboeuf', 'potbolo'].some(k => r.ing[k])], couscous: ['Couscous et semoule', r => r.dessin === 'couscous' || /^Couscous/.test(r.nom)], tajine: ['Tajines', r => /^Tajine/.test(r.nom)], burger: ['Burgers et tacos', r => ['burger', 'sandwich', 'tacos', 'pita'].includes(r.dessin)],
-    pdt: ['Pommes de terre', r => (r.ing.pommedeterre || 0) >= 700], soupe: ['Soupes', r => /^(Soupe|Velouté|Minestrone|Gaspacho|Ramen)/.test(r.nom)], salade: ['Salades', r => r.dessin === 'salade'], gratin: ['Gratins et lasagnes', r => /^(Gratin|Lasagnes|Parmentier|Hachis|Tartiflette)/.test(r.nom)], oeuf: ['Œufs et omelettes', r => (r.ing.oeuf || 0) >= 6]
+    raclette: ['Raclettes et fromages fondus', r => r.ing.raclette || r.ing.reblochon || r.ing.montdor || r.id === 'fondue' || r.ing.tomefraiche], saumon: ['Saumon', r => r.ing.saumon || r.ing.saumonfume], poisson: ['Poisson et fruits de mer', r => r.principal === 'P'], boeuf: ['Bœuf', r => ['boeufhache', 'boeufbraiser', 'steak', 'steakhache', 'steaksurgele', 'rotiboeuf', 'filetboeuf', 'potbolo'].some(k => r.ing[k])], couscous: ['Couscous et semoule', r => r.dessin === 'couscous' || /^Couscous/.test(r.nom)], tajine: ['Tajines', r => /^Tajine/.test(r.nom)], burger: ['Burgers et tacos', r => ['burger', 'sandwich', 'tacos', 'pita'].includes(r.dessin)],
+    pdt: ['Pommes de terre', r => (r.ing.pommedeterre || 0) >= 700], soupe: ['Soupes', r => /^(Soupe|Velouté|Minestrone|Gaspacho|Ramen)/.test(r.nom)], salade: ['Salades', r => r.dessin === 'salade'], gratin: ['Gratins et lasagnes', r => /^(Gratin|Lasagnes|Parmentier|Hachis|Tartiflette)/.test(r.nom)], oeuf: ['Œufs et omelettes', r => (r.ing.oeuf || 0) >= 6], dessert: ['Desserts et goûters', r => r.envies.has('dessert')], base: ['Pâtes et bases maison', r => r.envies.has('base')]
   };
-  const CODES = { s: 'street', l: 'sain', k: 'enfants', r: 'reconfort', b: 'budget', m: 'monde', j: 'asie', u: 'simple', A: 'amerique', E: 'est', O: 'orient', G: 'mediterranee', I: 'inde', F: 'afrique', i: 'epice', a: 'avance' };
+  const CODES = { s: 'street', l: 'sain', k: 'enfants', r: 'reconfort', b: 'budget', m: 'monde', j: 'asie', u: 'simple', A: 'amerique', E: 'est', O: 'orient', G: 'mediterranee', I: 'inde', F: 'afrique', i: 'epice', a: 'avance', d: 'dessert', f: 'base' };
+  // Recettes comptées en pièces : nombre obtenu avec les quantités de base.
+  const PIECES = { gaufres: [15, 'gaufres'], cookies: [12, 'cookies'], 'pate-pizza': [3, 'pizzas'], 'cake-jambon-olives': [8, 'parts'], 'cake-jambon-olives-mozza': [8, 'parts'] };
   const ING = {};
   window.INGREDIENTS_TXT.trim().split('\n').forEach(l => { const [id, un, des, unite, rayon, g, type] = l.split('|'); ING[id] = { id, un, des, unite, rayon, g: +g, type }; });
   const lireIng = t => { const o = {}; t.split(',').forEach(x => { const [k, q] = x.split(' '); o[k] = +q; }); return o; };
@@ -22,7 +24,7 @@
     if (!viande.length) envies.add('sansviande'); if (!Object.keys(prot).length) envies.add('veggie');
     if (leg >= 230) envies.add('legumes'); if (temps <= 25) envies.add('rapide');
     const principal = Object.keys(prot).sort((a, b) => prot[b] - prot[a])[0] || 'G';
-    R.push({ id, nom, dessin, coul, temps, saison, envies, ing, etapes, viande: viande.length > 0, principal, famille, leg: Math.round(leg) });
+    R.push({ id, nom, dessin, coul, temps, saison, envies, ing, etapes, viande: viande.length > 0, principal, famille, leg: Math.round(leg), horsMenu: envies.has('dessert') || envies.has('base'), pieces: PIECES[id] });
   }
   window.RECETTES_TXT.trim().split('\n').forEach(l => { const [id, nom, d, temps, s, env, ing, et] = l.split('|'); const [dessin, coul] = d.split(':'); ajoute(id, nom, dessin, coul, +temps, s, env, lireIng(ing), et.split(' / '), dessin); });
   // « -X » retire une envie héritée de la famille.

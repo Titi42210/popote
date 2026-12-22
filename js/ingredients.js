@@ -245,4 +245,22 @@ lapin|Lapin en morceaux|Lapin en morceaux|g|B|1|V
 pintade|Pintade|Pintades||B|1300|V
 cuissecanard|Cuisse de canard|Cuisses de canard||B|300|V
 confitcanard|Cuisse de canard confite|Cuisses de canard confites||B|250|V
+patefine|Pâte à tarte flambée|Pâtes à tarte flambée||C|260|
+munster|Munster|Munster|g|C|1|
+bouillonvolaille|Bouillon cube de volaille|Bouillons cubes de volaille||X|0|V
+steakhache|Steak haché frais|Steaks hachés frais||B|125|R
+steaksurgele|Steak haché surgelé|Steaks hachés surgelés||S|100|R
+levure|Levure boulangère sèche|Levure boulangère sèche|g|X|0|
+sucrepoudre|Sucre en poudre|Sucre en poudre|g|X|0|
+sucrevanille|Sucre vanillé|Sucre vanillé|sachet|X|0|
+sel|Sel|Sel|pincée|X|0|
+eau|Eau tiède|Eau tiède|ml|X|0|
+levurefraiche|Levure boulangère fraîche|Levure boulangère fraîche|g|C|0|
+selfin|Sel fin|Sel fin|g|X|0|
+levurechimique|Levure chimique|Levure chimique|sachet|X|0|
+olivesvertes|Olives vertes dénoyautées|Olives vertes dénoyautées|g|E|1|
+jambonde|Jambon blanc (en dés)|Jambon blanc (en dés)|g|C|1|C
+sucreroux|Sucre roux|Sucre roux|g|X|0|
+chocolait|Chocolat au lait|Chocolat au lait|g|G|1|
+chocoblanc|Chocolat blanc|Chocolat blanc|g|G|1|
 `;
