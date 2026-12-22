@@ -248,4 +248,6 @@ confitcanard|Cuisse de canard confite|Cuisses de canard confites||B|250|V
 patefine|Pâte à tarte flambée|Pâtes à tarte flambée||C|260|
 munster|Munster|Munster|g|C|1|
 bouillonvolaille|Bouillon cube de volaille|Bouillons cubes de volaille||X|0|V
+steakhache|Steak haché frais|Steaks hachés frais||B|125|R
+steaksurgele|Steak haché surgelé|Steaks hachés surgelés||S|100|R
 `;

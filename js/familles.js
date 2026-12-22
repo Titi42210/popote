@@ -630,4 +630,19 @@ poulet-poivron|Tacos poulet curry et poivrons|drj|*||poulet 500,poivron 2,oignon
 boeuf|Tacos bœuf haché, crème et emmental|bjr|*||boeufhache 500,oignon 1,paprika 2,cumin 1|Fais bien dorer le bœuf et l’oignon 10 minutes dans l’huile avec les épices.
 lardon-pdt|Tacos lardons, pommes de terre et oignons|bjj|*|b|lardon 200,pommedeterre 500,oignon 2|Cuis les pommes de terre en petits dés 10 minutes à l’eau. Fais-les dorer avec les lardons et les oignons 10 minutes dans l’huile.
 legumes|Tacos crémeux aux légumes et curry|ojv|*||courgette 1,carotte 2,champignon 250,oignon 1,curry 1|Fais dorer tous les légumes en petits dés 14 minutes dans l’huile avec le curry.
+
+# steak-frais|assiette|25|ukb|steakhache 4,beurre 15|Prépare d’abord la garniture. {p} / Sors les steaks hachés frais du réfrigérateur au dernier moment et chauffe bien la poêle avec le beurre. / Cuis-les 4 à 5 minutes par face, sans les écraser. Pour les enfants, le centre ne doit plus être rosé. / Sale, poivre et sers aussitôt.
+frites|Steak haché frais et frites|bjv|*||frites 700,laitue 1,vinaigre 1,huileolive 2|Enfourne les frites selon le paquet et prépare la salade.
+cheval|Steak haché frais à cheval et riz|bjw|*||oeuf 4,riz 280,ketchup 2|Cuis le riz. Pendant la cuisson des steaks, cuis les œufs au plat dans une autre poêle, puis pose-les dessus.
+echalote|Steak haché frais aux échalotes et pommes de terre|bjj|*|r@35|echalote 4,pommedeterre 800,creme 80|Fais dorer les pommes de terre en petits dés 25 minutes. Fais fondre les échalotes 8 minutes à part, puis ajoute la crème.
+poivre|Steak haché frais, sauce au poivre et haricots verts|bcv|*|-k|haricotvert 600,creme 150,poivre 1,echalote 1|Cuis les haricots 9 minutes à l’eau. Fais fondre l’échalote, ajoute la crème et le poivre, puis laisse épaissir.
+carottes|Steak haché frais et carottes à la crème|bow|*|@35|carotte 6,oignon 1,creme 100,riz 240|Cuis le riz. Fais dorer les carottes en fines rondelles et l’oignon 12 minutes, ajoute un verre d’eau, laisse évaporer, puis verse la crème.
+
+# steak-surgele|assiette|25|ukb|steaksurgele 4,huile 1|Prépare d’abord la garniture. {p} / Laisse les steaks hachés au congélateur jusqu’au dernier moment : ils se cuisent sans décongélation. / Cuis-les dans une poêle bien chaude avec l’huile, environ 6 minutes par face à feu moyen. Pour les enfants, le centre ne doit plus être rosé. / Sale, poivre et sers aussitôt.
+pates|Steak haché surgelé, pâtes au beurre et emmental|bjj|*||penne 380,beurre 30,rape 80|Cuis les pâtes, puis mélange-les avec le beurre et l’emmental.
+petitspois|Steak haché surgelé, petits pois et carottes|bvo|*|l|petitpois 500,carotte 3,oignon 1|Cuis les carottes en fines rondelles et l’oignon 10 minutes avec un verre d’eau, puis ajoute les petits pois 6 minutes.
+puree|Steak haché surgelé et purée au fromage|bjj|*|r@35|pommedeterre 1000,lait 150,rape 80|Cuis les pommes de terre en petits cubes 15 minutes, puis écrase-les avec le lait chaud et l’emmental.
+tomate|Steak haché surgelé, sauce tomate et riz|brw|*||coulis 400,ail 1,riz 280,herbes 1|Cuis le riz. Fais frémir le coulis avec l’ail et les herbes 10 minutes, puis nappe les steaks.
+brocoli|Steak haché surgelé et brocoli gratiné|bVj|*|l@35|brocoli 2,creme 100,rape 80|Cuis le brocoli 6 minutes à l’eau, mets-le dans un plat avec la crème et l’emmental, puis gratine 10 minutes à 220 °C.
+burger|Burger express au steak haché surgelé|bjr|*|s|painburger 4,cheddar 80,tomate 1,laitue 0.5,ketchup 2,frites 500|Enfourne les frites et prépare les crudités. Toaste les pains, puis monte les burgers avec le cheddar, les steaks et le ketchup.
 `;
