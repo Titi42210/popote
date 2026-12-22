@@ -245,4 +245,7 @@ lapin|Lapin en morceaux|Lapin en morceaux|g|B|1|V
 pintade|Pintade|Pintades||B|1300|V
 cuissecanard|Cuisse de canard|Cuisses de canard||B|300|V
 confitcanard|Cuisse de canard confite|Cuisses de canard confites||B|250|V
+patefine|Pâte à tarte flambée|Pâtes à tarte flambée||C|260|
+munster|Munster|Munster|g|C|1|
+bouillonvolaille|Bouillon cube de volaille|Bouillons cubes de volaille||X|0|V
 `;

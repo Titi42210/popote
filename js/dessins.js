@@ -40,6 +40,9 @@
     tarte(R, k) { let s = rond(100, 105, 84, '#0B1B33', 'opacity=".13"'); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; s += rond(100 + Math.cos(a) * 75, 100 + Math.sin(a) * 75, 9.5, i % 2 ? '#D9994A' : '#E3AA5C'); }
       s += rond(100, 100, 74, '#E3AA5C') + rond(100, 100, 67, k[0]) + semis(R, 20, 55, (x, y, i) => i % 2 ? blob(x, y, 8, k[1], R) : rond(x, y, 6, k[2], 'stroke="#fff" stroke-opacity=".3"')) + semis(R, 9, 58, (x, y) => blob(x, y, 5, '#C97A2B', R, 'opacity=".45"'));
       return s + '<path d="M100 100L100 24M100 100L166 138" stroke="#fff" stroke-width="2.5" opacity=".75"/>' + herbes(R, 45, 5); },
+    carottes(R, k) { let s = assiette(); s += semis(R, 22, 26, (x, y) => blob(x, y, 9, k[2], R, 'stroke="#C9B98F" stroke-opacity=".4"'), 68, 82) + blob(118, 112, 40, '#F7E3B5', R, 'opacity=".9"');
+      s += semis(R, 26, 40, (x, y) => rond(x, y, 9, '#E9791F') + rond(x, y, 6.5, '#F6983F') + rond(x, y, 2.2, '#FBC27A'), 116, 110) + semis(R, 11, 38, (x, y) => blob(x, y, 6, k[1], R), 116, 110);
+      return s + herbes(R, 30, 7); },
     court(R, k) { let s = assiette(); const tube = (x, y, i) => { const a = f(R() * 180), c = i % 3 ? '#F2CB6B' : '#E8B94F'; return `<g transform="translate(${f(x)} ${f(y)}) rotate(${a})"><rect x="-12" y="-5" width="24" height="10" rx="3" fill="${c}"/><path d="M-9-2H9M-9 2H9" stroke="#B9822C" stroke-opacity=".45" stroke-width="1.2"/><ellipse cx="12" cy="0" rx="2.4" ry="5" fill="#A8702A" fill-opacity=".6"/></g>`; };
       s += blob(100, 100, 52, k[0], R, 'opacity=".9"') + semis(R, 44, 48, tube) + semis(R, 9, 40, (x, y) => blob(x, y, 9, k[0], R, 'opacity=".85"')) + semis(R, 11, 42, (x, y) => blob(x, y, 6, k[1], R)) + semis(R, 9, 42, (x, y) => rond(x, y, 3, k[2]));
       return s + herbes(R, 38, 7); },
