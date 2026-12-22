@@ -260,4 +260,7 @@ selfin|Sel fin|Sel fin|g|X|0|
 levurechimique|Levure chimique|Levure chimique|sachet|X|0|
 olivesvertes|Olives vertes dénoyautées|Olives vertes dénoyautées|g|E|1|
 jambonde|Jambon blanc (en dés)|Jambon blanc (en dés)|g|C|1|C
+sucreroux|Sucre roux|Sucre roux|g|X|0|
+chocolait|Chocolat au lait|Chocolat au lait|g|G|1|
+chocoblanc|Chocolat blanc|Chocolat blanc|g|G|1|
 `;
