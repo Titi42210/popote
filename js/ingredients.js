@@ -264,4 +264,67 @@ jambonde|Jambon blanc (en dés)|Jambon blanc (en dés)|g|B|1|C
 sucreroux|Sucre roux|Sucre roux|g|X|0|
 chocolait|Chocolat au lait|Chocolat au lait|g|Q|1|
 chocoblanc|Chocolat blanc|Chocolat blanc|g|Q|1|
+dindeentiere|Dinde entière|Dinde entière|g|B|1|V
+chapon|Chapon|Chapon|g|B|1|V
+oie|Oie|Oie|g|B|1|V
+caille|Caille|Cailles||B|180|V
+marron|Marrons cuits|Marrons cuits|g|E|1|
+foiegras|Foie gras cru de canard|Foie gras cru de canard|g|B|1|V
+foiegrasmi|Foie gras mi-cuit|Foie gras mi-cuit|g|B|1|V
+chairsaucisse|Chair à saucisse|Chair à saucisse|g|B|1|C
+boudinblanc|Boudin blanc|Boudins blancs||B|130|C
+saucissecocktail|Saucisses cocktail|Saucisses cocktail|g|B|1|C
+carreagneau|Carré d’agneau|Carré d’agneau|g|B|1|R
+cotebeuf|Côte de bœuf|Côte de bœuf|g|B|1|R
+rotiveau|Rôti de veau|Rôti de veau|g|B|1|R
+travers|Travers de porc|Travers de porc|g|B|1|C
+jambonos|Jambon à cuire avec l’os|Jambon à cuire avec l’os|g|B|1|C
+huitre|Huître|Huîtres||P|10|P
+langoustine|Langoustine|Langoustines||P|50|P
+homard|Homard|Homards||P|300|P
+gambas|Gambas crues|Gambas crues||P|25|P
+lotte|Queue de lotte|Queue de lotte|g|P|1|P
+bar|Bar entier vidé|Bar entier vidé|g|P|1|P
+saumonfilet|Filet de saumon entier|Filet de saumon entier|g|P|1|P
+grossel|Gros sel|Gros sel|g|E|1|
+oeufsaumon|Œufs de saumon|Œufs de saumon|g|P|1|P
+blini|Blini|Blinis||P|20|
+morille|Morilles séchées|Morilles séchées|g|E|1|
+cardon|Cardons|Cardons|g|L|1|v
+fraise|Fraises|Fraises|g|L|1|
+framboise|Framboises|Framboises|g|S|1|
+grenade|Grenade|Grenades||L|250|
+passion|Fruit de la passion|Fruits de la passion||L|40|
+banane|Banane|Bananes||L|120|
+clementine|Clémentine|Clémentines||L|80|
+figue|Figues sèches|Figues sèches|g|E|1|
+datte|Dattes|Dattes|g|L|1|
+chocolatnoir|Chocolat noir|Chocolat noir|g|Q|1|
+cacao|Cacao en poudre|Cacao en poudre|g|G|1|
+amandepoudre|Poudre d’amandes|Poudre d’amandes|g|E|1|
+amandeentiere|Amandes entières|Amandes entières|g|E|1|
+noisette|Noisettes|Noisettes|g|E|1|
+pistache|Pistaches décortiquées|Pistaches décortiquées|g|F|1|
+speculoos|Spéculoos|Spéculoos|g|G|1|
+boudoir|Boudoirs|Boudoirs||G|6|
+sucreglace|Sucre glace|Sucre glace|g|E|1|
+gelatine|Feuille de gélatine|Feuilles de gélatine||E|2|
+painepices|Pain d’épices|Pain d’épices|tranche|G|30|
+brioche|Brioche|Brioche|tranche|A|35|
+confitoignon|Confit d’oignons|Confit d’oignons|cs|E|15|
+airelle|Confiture d’airelles|Confiture d’airelles|cs|E|20|
+confiture|Confiture de fraises|Confiture de fraises|cs|G|20|
+cremarron|Crème de marrons|Crème de marrons|g|G|1|
+caramelbeurre|Caramel au beurre salé|Caramel au beurre salé|g|G|1|
+cognac|Cognac|Cognac|ml|V|1|
+rhum|Rhum ambré|Rhum ambré|ml|V|1|
+champagne|Champagne ou crémant|Champagne ou crémant|ml|V|1|
+biere|Bière brune|Bière brune|ml|V|1|
+fleuroranger|Eau de fleur d’oranger|Eau de fleur d’oranger|cs|E|10|
+filo|Feuille de filo|Feuilles de filo||C|20|
+pateravioli|Pâte à raviolis chinois|Pâtes à raviolis chinois||M|8|
+cafe|Café fort|Café fort|ml|G|1|
+glacevanille|Glace à la vanille|Glace à la vanille|ml|S|1|
+quatreepices|Quatre-épices|Quatre-épices|cc|X|2|
+romarin|Romarin|Romarin|brin|L|0|
 `;
