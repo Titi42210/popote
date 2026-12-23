@@ -326,5 +326,18 @@ pateravioli|Pâte à raviolis chinois|Pâtes à raviolis chinois||M|8|
 cafe|Café fort|Café fort|ml|G|1|
 glacevanille|Glace à la vanille|Glace à la vanille|ml|S|1|
 quatreepices|Quatre-épices|Quatre-épices|cc|X|2|
+eaunature|Eau|Eau|ml|X|1|
+cassonade|Cassonade|Cassonade|g|E|1|
+balsamique|Vinaigre balsamique|Vinaigre balsamique|ml|E|1|
+fondvolaille|Fond de volaille peu salé|Fond de volaille peu salé|ml|E|1|
+supremechapon|Suprêmes de chapon|Suprêmes de chapon|g|B|1|V
+carcasse|Ailes et carcasses de volaille|Ailes et carcasses de volaille|g|B|1|V
+beurredemisel|Beurre demi-sel|Beurre demi-sel|g|C|1|
+saintnectaire|Saint-nectaire|Saint-nectaire|g|C|1|
+painfigue|Pain aux figues|Pain aux figues|g|A|1|
+painseigle|Pain de seigle|Pain de seigle|g|A|1|
+praline|Praliné amande|Praliné amande|g|E|1|
+crepedentelle|Crêpes dentelle|Crêpes dentelle|g|G|1|
+vanille|Gousse de vanille|Gousses de vanille||E|3|
 romarin|Romarin|Romarin|brin|L|0|
 `;

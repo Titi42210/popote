@@ -43,26 +43,29 @@
   });
   // Fêtes : chaque plat garde ses occasions et sa place dans le repas ; il n'est jamais proposé pour un jour ordinaire.
   const FETES = { N: 'Noël', R: 'Nouvel An', E: 'Épiphanie', C: 'Chandeleur', V: 'Saint-Valentin', M: 'Mardi gras', S: 'Saint-Patrick', P: 'Pâques', F: 'Fête des mères et des pères', T: '14 juillet et été', H: 'Halloween', G: 'Thanksgiving', K: 'Hanouka', L: 'Nouvel An lunaire', D: 'Aïd et ramadan', A: 'Anniversaires' };
-  const SERVICES = { menu: 'Menus complets', a: 'Apéritif', e: 'Entrées', p: 'Plats', g: 'Accompagnements', s: 'Desserts' };
-  const fetes = {};
+  const SERVICES = { menu: 'Menus complets', a: 'Apéritif', e: 'Entrées', p: 'Plats', g: 'Accompagnements', f: 'Fromages', s: 'Desserts' };
+  const fetes = {}; // « 45 gougères pour 13 » : les quantités écrites sont ramenées à 4 personnes.
+  const lireTete = t => { const [id, x = ''] = t.split('@'), m = x.match(/^(?:(\d+) (\D+?))?(?:\s*pour (\d+))?$/) || []; return { id, n: +m[1], mot: m[2], pour: +m[3] || 0 }; };
   window.FETES_TXT.trim().split('\n').forEach(l => {
-    const [tete, nom, d, temps, quand, service, env, ing, et] = l.split('|'), [id, combien] = tete.split('@'), [dessin, coul] = d.split(':'), o = lireIng(ing);
-    if (combien) { const [n, ...mot] = combien.split(' '); PIECES[id] = [+n, mot.join(' ')]; }
+    const [tete, nom, d, temps, quand, service, env, ing, et] = l.split('|'), { id, n, mot, pour } = lireTete(tete), [dessin, coul] = d.split(':'), o = lireIng(ing);
+    if (mot) PIECES[id] = [pour ? n * 4 / pour : n, mot];
+    if (pour) for (const k in o) o[k] *= 4 / pour;
     ajoute(id, nom, dessin, coul, +temps, o.asperge || o.fraise ? 'pe' : '*', env + (service === 's' ? 'd' : ''), o, et.split(' / '), dessin);
-    fetes[id] = Object.assign(R[R.length - 1], { quand, service, horsMenu: true });
+    fetes[id] = Object.assign(R[R.length - 1], { quand, service, pour, horsMenu: true });
   });
-  // Quantités pour n personnes. Un gâteau « 8 parts » se fait toujours entier.
+  // Quantités pour n personnes. Un gâteau « 8 parts » se fait toujours entier ; s'il y en a plusieurs au menu, on se les partage.
   const besoin = (r, n) => {
     const o = {};
-    if (r.plats) r.plats.forEach(p => { const x = besoin(p, couverts(p, n)); for (const k in x) o[k] = (o[k] || 0) + x[k]; });
+    if (r.plats) r.plats.forEach(p => { const x = besoin(p, couverts(p, n, r)); for (const k in x) o[k] = (o[k] || 0) + x[k]; });
     else for (const k in r.ing) o[k] = r.ing[k] * n / 4;
     return o;
   };
-  const couverts = (r, n) => r.pieces?.[1] === 'parts' ? 4 * Math.ceil(n / r.pieces[0]) : n;
+  const entier = r => r.pieces?.[1] === 'parts';
+  const couverts = (r, n, menu) => entier(r) ? 4 * Math.ceil(n / menu.plats.filter(entier).length / r.pieces[0]) : n;
   window.MENUS_TXT.trim().split('\n').forEach(l => {
-    const [id, nom, quand, plats, et] = l.split('|'), p = plats.split(',').map(x => fetes[x]);
+    const [tete, nom, quand, plats, et] = l.split('|'), { id, pour } = lireTete(tete), p = plats.split(',').map(x => fetes[x]);
     ajoute('menu-' + id, nom, 'menu', 'roj', Math.max(...p.map(x => x.temps)), '*', '', besoin({ plats: p }, 4), et.split(' / '), 'menu');
-    Object.assign(R[R.length - 1], { quand, service: 'menu', plats: p, horsMenu: true });
+    Object.assign(R[R.length - 1], { quand, service: 'menu', pour, plats: p, horsMenu: true });
   });
   const PRODUITS = []; window.PRODUITS_TXT.trim().split('\n').forEach(l => { const [r, t] = l.split('|'); t.split(',').forEach(x => { const [n, f] = x.split(':'); PRODUITS.push({ n, r, f: +f }); }); });
   const sansAccent = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/’/g, "'");
