@@ -2,6 +2,8 @@
   const { RAYONS, ENVIES, CUISINES, TYPES, ING, RECETTES, parId, PRODUITS, sansAccent, quantite, nomIng } = BASE;
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // À changer en même temps que CACHE dans sw.js.
+  const VERSION = 6;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -165,7 +167,8 @@
     <section class="bloc"><h2>À éviter</h2><p>Les recettes qui en contiennent disparaissent des listes et des propositions.</p><div class="puces libre">${Object.keys(GROUPES).map(k => `<button class="puce" data-act="evite" data-v="g_${k}" aria-pressed="${!!ev['g_' + k]}">${GROUPES[k][0]}</button>`).join('')}${Object.keys(ev).filter(k => ING[k]).map(k => `<button class="puce" data-act="evite" data-v="${k}" aria-pressed="true">${h(ING[k].des)}</button>`).join('')}</div>
       <label class="seul">Un ingrédient en particulier<select id="eviter"><option value="">Choisir…</option>${Object.values(ING).filter(i => !ev[i.id]).sort((a, b) => a.des.localeCompare(b.des, 'fr')).map(i => `<option value="${i.id}">${h(i.des)}</option>`).join('')}</select></label>
       <p class="aide">En cas d’allergie, vérifie toujours les étiquettes : l’appli ne connaît pas la composition exacte des produits.</p></section>
-    <p class="pied">${RECETTES.length} recettes dans la base</p>`;
+    <section class="bloc"><h2>Affichage</h2><p>Ce choix ne concerne que ce téléphone. La carte de fidélité s’affiche toujours sur fond blanc.</p><div class="segments">${[['', 'Automatique'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([v, t]) => `<button data-act="theme" data-v="${v}" aria-pressed="${(document.documentElement.dataset.theme || '') === v}">${t}</button>`).join('')}</div></section>
+    <section class="bloc"><h2>Mise à jour</h2><p>Version ${VERSION}, ${RECETTES.length} recettes dans la base. L’appli se met à jour toute seule quand tu l’ouvres.</p><div class="actions"><button class="bouton second" data-act="actualiser">${icone('boucle')} Mettre à jour maintenant</button></div></section>`;
   }
   const VUES = { semaine: vueSemaine, recettes: vueRecettes, courses: vueCourses, foyer: vueFoyer };
   function afficher(haut) {
@@ -344,6 +347,8 @@
     personnes: d => maj({ 'reg/p': Math.min(20, Math.max(1, reg().p + +d.d)) }), evite: d => maj({ ['evite/' + d.v]: E().evite?.[d.v] ? null : true }),
     creer: () => { crea = localStorage.getItem('popote-code') || MEMOIRE.nouveauCode(); localStorage.setItem('popote-code', crea); ouvrirPanneau(panCreer); }, 'copier-regles': () => copier(regles(crea)),
     rejoindre: () => { invit = null; ouvrirPanneau(panRejoindre); }, accepter: (d, b) => connecter(invit, b), inviter: () => ouvrirPanneau(panInviter), 'envoyer-lien': () => envoyer('Notre foyer Popote', MEMOIRE.versLien(MEMOIRE.foyer)),
+    theme: d => { if (d.v) localStorage.setItem('popote-theme', d.v); else localStorage.removeItem('popote-theme'); appliquerTheme(); afficher(); },
+    actualiser: async (d, b) => { b.disabled = true; b.textContent = 'Mise à jour…'; try { const f = ['./', ...[...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x => x.src || x.href)]; await Promise.all(f.map(u => fetch(u, { cache: 'reload' }).then(r => { if (!r.ok) throw new Error('HTTP'); }))); await (await navigator.serviceWorker?.getRegistration())?.update(); location.reload(); } catch { b.disabled = false; b.textContent = 'Mettre à jour maintenant'; dire('Pas de réseau. Réessaie plus tard.'); } },
     quitter: () => { MEMOIRE.quitter(); afficher(); dire('Ce téléphone n’est plus relié. Tes menus restent ici.'); }
   };
   let confirmer = false;
@@ -378,5 +383,11 @@
   addEventListener('hashchange', lienRecu);
   document.querySelectorAll('nav button').forEach(b => { b.innerHTML = icone(b.dataset.v) + `<span>${b.textContent}</span>`; });
   afficher(); MEMOIRE.ouvrir(); lienRecu();
-  if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js').catch(e => console.warn(e));
+  // Une appli installée peut rester des jours en mémoire : à chaque retour à l'écran, on cherche une nouvelle version.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    const avant = !!navigator.serviceWorker.controller; let aJour = false;
+    const recharger = () => { if (aJour && !D.open && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) location.reload(); };
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { const voir = () => { if (!document.hidden) { recharger(); r.update().catch(() => { }); } }; voir(); document.addEventListener('visibilitychange', voir); setInterval(voir, 18e5); }).catch(e => console.warn(e));
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (avant) { aJour = true; recharger(); } }); D.addEventListener('close', () => setTimeout(recharger, 300));
+  }
 })();
