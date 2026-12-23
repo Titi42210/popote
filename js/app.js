@@ -9,7 +9,7 @@
   const icone = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${{
     semaine: 'M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4', recettes: 'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4zM5 16a4 4 0 0 1 4-4h10', courses: 'M3 4h2.5l2.3 11h9.7l2-8H6.4M9 19.5h.01M16.5 19.5h.01', foyer: 'M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z',
     plus: 'M12 5v14M5 12h14', moins: 'M5 12h14', croix: 'M6 6l12 12M18 6L6 18', gauche: 'M14.5 5l-7 7 7 7', droite: 'M9.5 5l7 7-7 7', de: 'M4 7h3c5 0 5 10 10 10h3M4 17h3c1.700 0 2.800-1.200 3.700-2.700M13.300 9.700C14.200 8.200 15.300 7 17 7h3M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500',
-    coeur: 'M12 20s-7.500-4.700-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.300 12 20 12 20z', carte: 'M3 6h18v12H3zM7 9.500v5M10 9.500v5M12.500 9.500v5M16 9.500v5', partage: 'M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8', coche: 'M5 12.500l4.500 4.500L19 7.500', boucle: 'M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2M19 5v4h-4M5 19v-4h4', loupe: 'M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.500 15.500L20 20'
+    coeur: 'M12 20s-7.500-4.700-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.300 12 20 12 20z', crayon: 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500', carte: 'M3 6h18v12H3zM7 9.500v5M10 9.500v5M12.500 9.500v5M16 9.500v5', partage: 'M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8', coche: 'M5 12.500l4.500 4.500L19 7.500', boucle: 'M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2M19 5v4h-4M5 19v-4h4', loupe: 'M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.500 15.500L20 20'
   }[n]}"/></svg>`;
 
   // ---------- Dates et semaine ----------
@@ -48,8 +48,8 @@
       if (!i) continue; const reste = !fait && eu ? b - eu : b;
       (i.rayon === 'X' ? placard : items).push({ cle, type: 'i', nom: nomIng(k, Math.ceil(reste)), q: i.rayon === 'X' ? '' : quantite(k, reste, true), note: !fait && eu ? 'en plus de ce que tu as déjà pris' : [...pour[k]].join(', '), r: i.rayon, fait, val: b });
     }
-    for (const id in E().rec || {}) { const x = E().rec[id]; if (x?.n && estDu(x, p)) items.push({ cle: id, type: 'r', nom: x.n, q: '', note: 'Récurrent', r: x.r, fait: x.last === p }); }
-    for (const id in E().plus || {}) { const x = E().plus[id]; if (x?.n && (!x.ok || x.ok === p)) items.push({ cle: id, type: 'p', nom: x.n, q: '', note: '', r: x.r, fait: x.ok === p }); }
+    for (const id in E().rec || {}) { const x = E().rec[id]; if (x?.n && estDu(x, p)) items.push({ cle: id, type: 'r', nom: x.n, q: x.q || '', note: 'Récurrent', r: x.r, fait: x.last === p }); }
+    for (const id in E().plus || {}) { const x = E().plus[id]; if (x?.n && (!x.ok || x.ok === p)) items.push({ cle: id, type: 'p', nom: x.n, q: x.q || '', note: '', r: x.r, fait: x.ok === p }); }
     const tri = (a, b) => a.fait - b.fait || a.nom.localeCompare(b.nom, 'fr'); items.sort(tri); placard.sort(tri);
     return { items, placard, faits: items.filter(x => x.fait).length };
   }
@@ -88,10 +88,12 @@
   const nappe = r => 'image nappe' + r.ordre % 4;
   // Un plat représentatif pour illustrer chaque catégorie.
   const VITRINE = { poulet: 'poulet-roti', pizza: 'pizza-reine', quiche: 'quiche-tomate-mozza', feuillete: 'feuillete-jambon-fromage', pates: 'bolognaise', raclette: 'raclette-gratin', pdt: 'saucisson-sarasson', nouilles: 'nouilles-crevette', saumon: 'saumon-laque', poisson: 'lieu-lentilles', boeuf: 'boeuf-bourguignon', couscous: 'couscous-legumes', tajine: 'tajine-poulet-abricots', burger: 'burger-maison', soupe: 'soupe-potimarron', salade: 'salade-grecque', gratin: 'lasagnes', oeuf: 'shakshuka', dessert: 'gaufres', base: 'pate-pizza' };
-  const tuiles = () => `<div class="tuiles">${Object.keys(TYPES).map(t => `<button data-act="type" data-v="${t}" aria-pressed="${filtre.type === t}"><span>${dessinPlat(parId[VITRINE[t]] || RECETTES.find(TYPES[t][1]))}</span>${TYPES[t][0]}</button>`).join('')}</div>`;
+  const tuiles = () => `<div class="tuiles">${Object.keys(TYPES).filter(t => t !== 'perso' || filtre.type === t || RECETTES.some(TYPES.perso[1])).map(t => `<button data-act="type" data-v="${t}" aria-pressed="${filtre.type === t}"><span>${dessinPlat(parId[VITRINE[t]] || RECETTES.find(TYPES[t][1]) || RECETTES[0])}</span>${TYPES[t][0]}</button>`).join('')}</div>`;
   const pas = (v, act, plus = '') => `<div class="pas" ${plus}><button data-act="${act}" data-d="-1" aria-label="Moins">${icone('moins')}</button><b>${v}</b><button data-act="${act}" data-d="1" aria-label="Plus">${icone('plus')}</button></div>`;
   const etatSynchro = () => ({ seul: ['', 'Sur ce téléphone seulement'], ok: ['ok', MEMOIRE.attente ? 'Envoi en cours…' : 'À jour avec le foyer'], attente: ['', 'Connexion au foyer…'], horsligne: ['non', 'Hors ligne, tout sera envoyé au retour du réseau'], refus: ['non', 'Accès au foyer refusé, vérifie les règles Firebase'] }[MEMOIRE.statut]);
   const entetePeriode = () => { const p = P(), f = decale(p, longueur() - 1), n = ecart(p, debutDe(aujourdhui())) / 7; const t = n === 0 ? 'Cette semaine' : n === 1 ? 'Semaine prochaine' : n === -1 ? 'Semaine dernière' : `Semaine du ${court(p)}`; return `<div class="periode"><button class="rond" data-act="periode" data-d="-7" aria-label="Semaine précédente">${icone('gauche')}</button><div><h1>${t}</h1><p>${JOURS[date(p).getDay()]} ${court(p)} au ${JOURS[date(f).getDay()]} ${court(f)}</p></div><button class="rond" data-act="periode" data-d="7" aria-label="Semaine suivante">${icone('droite')}</button></div>`; };
+
+  SAISIE.rayonDe = devineRayon; const majRecettes = () => SAISIE.recettes(E().recettes);
 
   // ---------- Vues ----------
   function caseRepas(j, m) {
@@ -118,7 +120,7 @@
     <div class="duo"><div class="jours">${js.map(j => `<section class="jour${j === a ? ' actuel' : ''}${j < a ? ' passe' : ''}"><h2><span>${JOURS[date(j).getDay()].slice(0, 3)}.</span><b>${date(j).getDate()}</b></h2><div class="repas${!repas(j, 'm') && !repas(j, 's') ? ' libres' : ''}">${caseRepas(j, 'm')}${caseRepas(j, 's')}</div></section>`).join('')}</div>
     <aside class="pour-grand"><h2 class="titre2">Liste de courses</h2>${corpsListe(l)}</aside></div>`;
   }
-  const ligne = x => `<li class="${x.fait ? 'fait' : ''}"><button data-act="cocher" data-t="${x.type}" data-k="${h(x.cle)}" aria-pressed="${x.fait}"><span class="boite">${icone('coche')}</span><span class="txt"><b>${h(x.nom)}</b>${x.note && !x.fait ? `<small>${h(x.note)}</small>` : ''}</span><em>${h(x.q)}</em></button>${x.type === 'p' ? `<button class="petit" data-act="oter-plus" data-k="${h(x.cle)}" aria-label="Retirer ${h(x.nom)}">${icone('croix')}</button>` : ''}</li>`;
+  const ligne = x => `<li class="${x.fait ? 'fait' : ''}"><button data-act="cocher" data-t="${x.type}" data-k="${h(x.cle)}" aria-pressed="${x.fait}"><span class="boite">${icone('coche')}</span><span class="txt"><b>${h(x.nom)}</b>${x.note && !x.fait ? `<small>${h(x.note)}</small>` : ''}</span><em>${h(x.q)}</em></button>${x.type === 'p' && !x.fait ? `<button class="petit" data-act="produit" data-k="${h(x.cle)}" aria-label="Modifier ${h(x.nom)}">${icone('crayon')}</button>` : ''}${x.type === 'p' ? `<button class="petit" data-act="oter-plus" data-k="${h(x.cle)}" aria-label="Retirer ${h(x.nom)}">${icone('croix')}</button>` : ''}</li>`;
   function corpsListe(l) {
     if (!l.items.length && !l.placard.length) return `<div class="rien"><p>La liste se remplit toute seule dès que tu ajoutes un repas à la semaine.</p></div>`;
     return `<div class="avance" role="img" aria-label="${l.faits} sur ${l.items.length}"><i style="width:${l.items.length ? l.faits / l.items.length * 100 : 0}%"></i></div><p class="compte">${l.faits} sur ${l.items.length} dans le chariot</p>
@@ -130,8 +132,8 @@
     const l = liste(P()), c = toutesCartes();
     return `${entetePeriode()}
     <div class="fidelite">${Object.keys(c).map(id => `<button class="mini" style="background:${h(COULEURS[c[id].coul] || COULEURS[0])}" data-act="carte" data-id="${h(id)}">${icone('carte')}<b>${h(c[id].nom)}</b></button>`).join('')}<button class="mini ajout" data-act="nouvelle-carte">${icone('plus')}<b>${Object.keys(c).length ? 'Carte' : 'Ajouter ma carte de fidélité'}</b></button></div>
-    <form class="ajouter" data-form="plus"><label class="cache" for="ajout">Ajouter un article</label><input id="ajout" name="n" placeholder="Ajouter un article…" autocomplete="off" maxlength="60" enterkeyhint="done"><button class="bouton" aria-label="Ajouter">${icone('plus')}</button></form>
-    <div class="actions"><button class="bouton second" data-act="recurrents">${icone('boucle')} Produits récurrents</button><button class="bouton second" data-act="partager">${icone('partage')} Envoyer</button></div>
+    <form class="ajouter" data-form="plus"><label class="cache" for="ajout">Ajouter un produit</label><input id="ajout" name="n" placeholder="Ajouter un produit : 6 yaourts…" autocomplete="off" maxlength="60" enterkeyhint="done"><button class="bouton" aria-label="Ajouter">${icone('plus')}</button></form>
+    <div class="actions"><button class="bouton second" data-act="produit">${icone('plus')} Quantité et rayon</button><button class="bouton second" data-act="recurrents">${icone('boucle')} Produits récurrents</button><button class="bouton second" data-act="partager">${icone('partage')} Envoyer</button></div>
     ${corpsListe(l)}`;
   }
   function trouver() {
@@ -142,7 +144,7 @@
   const carteRecette = r => `<article class="recette"><button class="ouvre" data-act="ouvrir" data-id="${r.id}"><span class="${nappe(r)}">${dessinPlat(r)}</span><b>${h(r.nom)}</b><i>${duree(r.temps)}${r.envies.has('veggie') ? ' · végétarien' : ''}</i></button><button class="fav" data-act="fav" data-id="${r.id}" aria-pressed="${!!E().fav?.[r.id]}" aria-label="Favori : ${h(r.nom)}">${icone('coeur')}</button></article>`;
   const resultats = () => { const t = trouver(); return `<p class="compte">${t.length} recette${t.length > 1 ? 's' : ''}</p>${t.length ? `<div class="grille">${t.slice(0, nbVues).map(carteRecette).join('')}</div>${t.length > nbVues ? '<div id="suite"></div>' : ''}` : `<div class="rien"><p>Aucune recette ne réunit tous ces critères.</p><button class="bouton second" data-act="tout-voir">Effacer les filtres</button></div>`}`; };
   function vueRecettes() {
-    return `${choix ? `<div class="choisir"><p>Repas du <b>${JOURS[date(choix.j).getDay()]} ${nomMoment[choix.m].toLowerCase()}</b></p><div>${['Restes', 'Restaurant', 'Invités ailleurs', 'Cantine'].map(t => `<button class="puce" data-act="libre" data-v="${t}">${t}</button>`).join('')}${repas(choix.j, choix.m) ? '<button class="puce" data-act="libre" data-v="">Laisser vide</button>' : ''}<button class="puce" data-act="annuler">Annuler</button></div></div>` : `<header class="tete"><h1>Recettes</h1></header>`}
+    return `${choix ? `<div class="choisir"><p>Repas du <b>${JOURS[date(choix.j).getDay()]} ${nomMoment[choix.m].toLowerCase()}</b></p><div>${['Restes', 'Restaurant', 'Invités ailleurs', 'Cantine'].map(t => `<button class="puce" data-act="libre" data-v="${t}">${t}</button>`).join('')}${repas(choix.j, choix.m) ? '<button class="puce" data-act="libre" data-v="">Laisser vide</button>' : ''}<button class="puce" data-act="annuler">Annuler</button></div><form class="ajouter" data-form="libre"><label class="cache" for="autre-repas">Autre repas</label><input id="autre-repas" name="n" placeholder="Ou écris ton repas…" autocomplete="off" maxlength="60"><button class="bouton">OK</button></form></div>` : `<header class="tete avec"><h1>Recettes</h1><button class="bouton" data-act="recette">${icone('plus')} Créer une recette</button></header>`}
     <div class="recherche">${icone('loupe')}<label class="cache" for="q">Chercher</label><input id="q" type="search" placeholder="Un plat, un ingrédient…" value="${h(filtre.q)}" autocomplete="off"></div>
     ${tuiles()}
     <div class="puces">${puces(filtre.envies, 'envie')}</div>
@@ -167,6 +169,7 @@
   }
   const VUES = { semaine: vueSemaine, recettes: vueRecettes, courses: vueCourses, foyer: vueFoyer };
   function afficher(haut) {
+    majRecettes();
     const glisse = ['.tuiles', '.puces', '.fidelite'].map(c => [c, $('#vue ' + c)?.scrollLeft || 0]);
     const a = document.activeElement, id = a?.id, sel = id && a.tagName === 'INPUT' ? [a.value, a.selectionStart] : null, placard = $('#placard')?.open;
     $('#vue').innerHTML = VUES[vue](); document.body.dataset.vue = vue;
@@ -181,23 +184,16 @@
   // ---------- Panneau ----------
   const D = $('#panneau'); let panneau = null;
   function ouvrirPanneau(fn, large) { panneau = fn; D.className = large ? 'large' : ''; remplir(); if (!D.open) D.showModal(); D.scrollTop = 0; }
-  // Certains navigateurs grisent les fonds blancs en mode sombre, mais ne touchent pas aux images : on dessine donc le code en image.
-  function enImage(svg) {
-    const [, , l, ht] = svg.getAttribute('viewBox').split(/[ ,]+/).map(Number), i = new Image(), c = document.createElement('canvas'), k = Math.max(1, Math.ceil(1400 / l)); c.width = l * k; c.height = ht * k; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Code à présenter');
-    const copie = svg.cloneNode(true); copie.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); copie.setAttribute('width', c.width); copie.setAttribute('height', c.height);
-    i.onload = () => { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); if (svg.isConnected) svg.replaceWith(c); };
-    i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copie));
-  }
-  const remplir = () => { D.classList.toggle('clair', panneau === panCarte || panneau === panInviter); D.innerHTML = `<button class="rond fermer" data-act="fermer" aria-label="Fermer">${icone('croix')}</button>${panneau()}`; if (D.classList.contains('clair')) D.querySelectorAll('.code svg,.qr svg').forEach(enImage); };
+  const remplir = () => { D.classList.toggle('clair', panneau === panCarte || panneau === panInviter); D.innerHTML = `<button class="rond fermer" data-act="fermer" aria-label="Fermer">${icone('croix')}</button>${panneau()}`; };
   const fermer = () => D.close(); D.addEventListener('close', () => { arretScan(); panneau = null; D.innerHTML = ''; }); D.addEventListener('click', e => { if (e.target === D) fermer(); });
   let bulle; function dire(t) { const b = $('#bulle'); b.textContent = t; if (b.showPopover) { try { b.hidePopover(); b.showPopover(); } catch { } } b.classList.add('vu'); clearTimeout(bulle); bulle = setTimeout(() => { b.classList.remove('vu'); try { b.hidePopover(); } catch { } }, 2800); }
 
   let fiche = null;
   function panFiche() {
     const r = parId[fiche.id], n = fiche.n;
-    return `<div class="fiche"><div class="${nappe(r)}">${dessinPlat(r)}</div><div class="corps"><h2>${h(r.nom)}</h2><p class="infos">${duree(r.temps)} · ${[...r.envies].map(e => TOUTES[e]).filter(Boolean).join(' · ')}</p>
+    return `<div class="fiche"><div class="${nappe(r)}">${dessinPlat(r)}</div><div class="corps"><h2>${h(r.nom)}</h2><p class="infos">${[duree(r.temps), ...[...r.envies].map(e => TOUTES[e]).filter(Boolean)].join(' · ')}</p>
       <div class="champ-ligne"><h3>Ingrédients</h3>${pas(r.pieces ? Math.round(r.pieces[0] * n / 4) + ' ' + r.pieces[1] : n + ' pers.', 'fiche-n')}</div><ul class="ingredients">${Object.keys(r.ing).map(k => { const q = r.ing[k] * n / 4; return `<li><span>${h(nomIng(k, q))}</span><b>${quantite(k, q)}</b></li>`; }).join('')}</ul>${r.ing.patepizza ? `<button class="bouton second" data-act="ouvrir" data-id="pate-pizza">Faire la pâte à pizza maison</button>` : ''}
-      <h3>Préparation</h3><ol class="etapes">${r.etapes.map(e => `<li>${h(e)}</li>`).join('')}</ol></div>
+      ${r.etapes.length ? '<h3>Préparation</h3>' : ''}<ol class="etapes">${r.etapes.map(e => `<li>${h(e)}</li>`).join('')}</ol>${r.perso ? `<button class="bouton second" data-act="recette" data-id="${r.perso}">${icone('crayon')} Modifier cette recette</button>` : ''}</div>
       <div class="bas">${fiche.j ? `<button class="bouton second" data-act="retirer">Retirer</button><button class="bouton second" data-act="choisir" data-j="${fiche.j}" data-m="${fiche.m}">Changer</button><button class="bouton" data-act="autre">${icone('de')} Autre idée</button>` : choix ? `<button class="bouton" data-act="prendre">Choisir pour ${JOURS[date(choix.j).getDay()]} ${nomMoment[choix.m].toLowerCase()}</button>` : `<button class="bouton" data-act="placer">${icone('plus')} Ajouter à la semaine</button>`}</div></div>`;
   }
   const panPlacer = () => `<h2>Quel repas ?</h2><p>${h(parId[fiche.id].nom)}</p><div class="placer">${jours(P()).map(j => `<span>${JOURS[date(j).getDay()]} ${date(j).getDate()}</span>${['m', 's'].map(m => { const x = repas(j, m); return `<button class="puce" data-act="ici" data-j="${j}" data-m="${m}">${nomMoment[m]}${x ? ' (remplacer)' : ''}</button>`; }).join('')}`).join('')}</div>`;
@@ -220,18 +216,55 @@
     <h3>Idées à ajouter d’un geste</h3>${'HNGCALVESKZD'.split('').map(r => { const xs = PRODUITS.filter(x => x.r === r && !noms.has(sansAccent(x.n)) && sansAccent(x.n).includes(q)); return xs.length ? `<h4>${RAYONS[r]}</h4><div class="puces libre">${xs.map(x => `<button class="puce" data-act="idee" data-n="${h(x.n)}">${h(x.n)}</button>`).join('')}</div>` : ''; }).join('')}`;
   }
 
+  // ---------- Produit saisi à la main ----------
+  let produit = null;
+  // « 6 yaourts » → le nom et la quantité à afficher.
+  const lireProduit = t => { const x = SAISIE.lireLigne(t); const q = x.q === null ? '' : x.u === 'g' || x.u === 'ml' ? (x.q >= 1000 ? nbFr(x.q / 1000) + (x.u === 'g' ? ' kg' : ' l') : nbFr(x.q) + ' ' + x.u) : nbFr(x.q) + (x.u ? ' ' + ({ cs: 'c. à s.', cc: 'c. à c.' }[x.u] || x.u + (x.q >= 2 ? 's' : '')) : ''); return { n: x.n.slice(0, 60), q }; };
+  const nbFr = n => String(Math.round(n * 100) / 100).replace('.', ',');
+  const panProduit = () => `<h2>${produit.id ? 'Modifier le produit' : 'Ajouter un produit'}</h2><p>Pour tout ce qui n’est pas dans l’appli. Il apparaît aussitôt dans la liste, au bon rayon.</p>
+    <form data-form="produit" class="forme"><label>Produit<input name="n" id="pnom" required maxlength="60" value="${h(produit.n)}" placeholder="Yaourts à boire" autocomplete="off"></label>
+    <div class="champs"><label>Quantité<input name="q" id="pqte" maxlength="20" value="${h(produit.q)}" placeholder="2 paquets" autocomplete="off"></label><label>Rayon<select name="r" id="prayon"><option value="">Choix automatique</option>${options(Object.fromEntries(rayonsVus.map(r => [r, RAYONS[r]])), produit.r)}</select></label></div>
+    ${produit.id ? '' : '<label class="bascule"><input type="checkbox" name="rec"> Le remettre tout seul dans la liste, chaque mois</label>'}
+    <div class="bas"><button class="bouton">${produit.id ? 'Enregistrer' : 'Ajouter à la liste'}</button></div></form>`;
+
+  // ---------- Recettes du foyer ----------
+  let maRecette = null;
+  const compris = t => { const l = SAISIE.lireIngredients(t); return l.length ? `<b>Ce que l’appli a compris</b><ul>${l.map(x => `<li>${h(nomIng(x.k, x.q))}<span>${ING[x.k].rayon === 'X' ? 'placard' : quantite(x.k, x.q)}${x.neuf ? ' · nouveau' : ''}</span></li>`).join('')}</ul>` : ''; };
+  const panRecette = () => { const r = maRecette; return `<h2>${r.id ? 'Modifier la recette' : 'Créer une recette'}</h2><p>${MEMOIRE.foyer ? 'Elle s’ajoute à votre base et apparaît sur vos deux téléphones.' : 'Elle s’ajoute à la base de ce téléphone.'}</p>
+    <form data-form="recette" class="forme"><label>Nom du plat<input name="n" id="rnom" required maxlength="80" value="${h(r.n)}" placeholder="Poulet au riz" autocomplete="off"></label>
+    <label>Type de plat<select name="g">${options(Object.fromEntries(Object.entries(SAISIE.GENRES).map(([k, v]) => [k, v[0]])), r.g)}</select></label>
+    <div class="champs"><label>Temps, en minutes<input name="t" type="number" inputmode="numeric" min="1" max="1440" required value="${h(r.t)}"></label><label>Pour combien de personnes<input name="p" type="number" inputmode="numeric" min="1" max="30" required value="${h(r.p)}"></label></div>
+    <label>Ingrédients, un par ligne<textarea name="i" id="ring" rows="6" required maxlength="3000" placeholder="600 g de poulet&#10;300 g de riz&#10;2 oignons">${h(r.i)}</textarea></label><div class="compris" id="compris" aria-live="polite">${compris(r.i)}</div>
+    <label>Préparation, une étape par ligne<textarea name="f" rows="5" maxlength="6000" placeholder="Cuis le riz.&#10;Fais dorer le poulet 10 minutes.">${h(r.f)}</textarea></label>
+    <fieldset><legend>Envies</legend><div class="puces libre">${Object.entries(SAISIE.CHOIX).map(([c, e]) => `<label class="puce choix"><input type="checkbox" name="e" value="${c}" class="cache" ${String(r.e || '').includes(c) ? 'checked' : ''}>${ENVIES[e]}</label>`).join('')}</div></fieldset>
+    ${r.id ? '<button type="button" class="bouton second" data-act="oter-recette">Supprimer cette recette</button>' : ''}
+    <div class="bas"><button class="bouton">Enregistrer la recette</button></div></form>`; };
+
   // ---------- Cartes de fidélité ----------
   const cleEan = s => { let t = 0; [...s.slice(0, -1)].reverse().forEach((c, i) => t += c * (i % 2 ? 1 : 3)); return (10 - t % 10) % 10 === +s.slice(-1); };
   const formatDe = n => /^\d{13}$/.test(n) && cleEan(n) ? 'EAN13' : /^\d{8}$/.test(n) && cleEan(n) ? 'EAN8' : /^\d{12}$/.test(n) && cleEan(n) ? 'UPC' : 'CODE128';
   const FORMATS = { EAN_13: 'EAN13', EAN_8: 'EAN8', UPC_A: 'UPC', CODE_128: 'CODE128', CODE_39: 'CODE39', ITF: 'ITF', CODABAR: 'codabar', QR_CODE: 'QR' };
   let brouillon = null, lecteur = null, verrou = null;
   const charge = src => new Promise((ok, non) => { if (document.querySelector(`script[src="${src}"]`)?.dataset.pret) return ok(); const s = document.createElement('script'); s.src = src; s.onload = () => { s.dataset.pret = 1; ok(); }; s.onerror = () => { s.remove(); non(new Error('chargement')); }; document.head.append(s); });
-  function codeSvg(c) {
-    if (c.fmt === 'QR') { const q = qrcode(0, 'M'); q.addData(c.num); q.make(); return q.createSvgTag({ scalable: true, margin: 2 }); }
-    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); JsBarcode(s, c.num, { format: c.fmt, displayValue: false, width: 3, height: 130, margin: 24, background: '#ffffff', lineColor: '#000000' }); s.setAttribute('viewBox', `0 0 ${parseInt(s.getAttribute('width'))} ${parseInt(s.getAttribute('height'))}`); s.removeAttribute('width'); s.removeAttribute('height'); s.removeAttribute('style'); return s.outerHTML;
+  // Le code est dessiné avec des traits posés sur la page, jamais avec une image : certains téléphones grisent les images.
+  // Chaque trait tombe sur un nombre entier de pixels de l'écran, pour rester bien noir.
+  const pixel = (place, modules) => Math.max(1, Math.floor(place * devicePixelRatio / modules)) / devicePixelRatio;
+  const suites = l => (l.match(/1+|0+/g) || []).map(t => [t[0] === '1', t.length]);
+  const traits = (l, u) => suites(l).map(([noir, n]) => `<i${noir ? ' class="n"' : ''} style="--t:${n * u}px"></i>`).join('');
+  function codeBarres(c, place, grand) {
+    const o = {}; JsBarcode(o, c.num, { format: c.fmt }); const bits = o.encodings.map(x => x.data).join(''); if (!bits) throw new Error('code');
+    const u = pixel(place, bits.length + 20);
+    return `<div class="barres${grand ? ' debout' : ''}" role="img" aria-label="Code-barres" style="--marge:${10 * u}px">${traits(bits, u)}</div>`;
   }
-  let vueCarte = null;
-  const panCarte = () => { const c = toutesCartes()[vueCarte]; if (!c) return ''; let code; try { code = codeSvg(c); } catch { code = '<p>Ce code ne peut pas être dessiné. Donne le numéro à la caisse.</p>'; } return `<div class="caisse"><h2>${h(c.nom)}</h2><div class="code">${code}</div><p class="numero">${h(c.num.replace(/(\d{4})(?=\d)/g, '$1 '))}</p><p class="aide">Si la caisse a du mal à lire, monte la luminosité et tourne le téléphone pour agrandir le code.</p><button class="bouton second" data-act="oter-carte">Supprimer la carte</button></div>`; };
+  function codeQr(texte, niveau, place) {
+    const q = qrcode(0, niveau); q.addData(texte); q.make(); const n = q.getModuleCount(), u = pixel(place, n + 8);
+    return `<div class="carre" role="img" aria-label="QR code" style="padding:${4 * u}px">${Array.from({ length: n }, (_, y) => `<div style="height:${u}px">${traits(Array.from({ length: n }, (_, x) => +q.isDark(y, x)).join(''), u)}</div>`).join('')}</div>`;
+  }
+  addEventListener('resize', () => { if (D.classList.contains('clair')) remplir(); });
+  const largeurCode = () => innerWidth >= 700 ? 500 : innerWidth - 12;
+  const dessinCode = (c, grand) => c.fmt === 'QR' ? codeQr(c.num, 'M', Math.min(largeurCode(), innerHeight * .6)) : codeBarres(c, grand ? innerHeight - 170 : largeurCode(), grand);
+  let vueCarte = null, codeGrand = false;
+  const panCarte = () => { const c = toutesCartes()[vueCarte]; if (!c) return ''; let code; try { code = dessinCode(c, codeGrand); } catch { code = '<p>Ce code ne peut pas être dessiné. Donne le numéro à la caisse.</p>'; } return `<div class="caisse${codeGrand ? ' grand' : ''}"><h2>${h(c.nom)}</h2><div class="code">${code}</div><p class="numero">${h(c.num.replace(/(\d{4})(?=\d)/g, '$1 '))}</p><div class="actions">${c.fmt === 'QR' ? '' : `<button class="bouton" data-act="code-grand">${codeGrand ? 'Réduire' : 'Agrandir le code'}</button>`}<button class="bouton second" data-act="oter-carte">Supprimer la carte</button></div></div>`; };
   const panNouvelle = () => `<h2>Ajouter une carte</h2>${brouillon.scan ? `<div class="scan"><video id="video" playsinline muted></video><i></i><button class="lampe" id="lampe" data-act="lampe" aria-pressed="false" hidden>Lampe</button></div><p class="aide">Place le code dans le cadre, à une quinzaine de centimètres. S’il fait sombre, allume la lampe.</p><button class="bouton second" data-act="stop-scan">Taper le numéro</button>`
     : `${brouillon.num ? '' : `<div class="actions"><button class="bouton" data-act="scan">${icone('carte')} Scanner le code-barres</button><label class="bouton second">Depuis une photo<input type="file" id="photo" accept="image/*" class="cache"></label></div>`}
     <form data-form="carte" class="forme"><label>Magasin<input name="nom" id="cnom" required maxlength="30" value="${h(brouillon.nom)}" placeholder="Super U" autocomplete="off"></label><label>Numéro de la carte<input name="num" id="cnum" required maxlength="80" value="${h(brouillon.num)}" autocomplete="off" inputmode="numeric"></label>
@@ -266,7 +299,7 @@
   const regles = c => JSON.stringify({ rules: { '.read': false, '.write': false, foyers: { [c]: { '.read': true, '.write': true } } } }, null, 2);
   const panCreer = () => `<h2>Créer notre foyer</h2><p>À faire une seule fois, avec ton compte Google personnel. C’est gratuit et sans carte bancaire.</p><ol class="etapes"><li>Ouvre <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">la console Firebase</a> et crée un projet. Tu peux refuser Google Analytics.</li><li>Dans le menu, ouvre « Realtime Database », crée la base en Belgique (europe-west1) et choisis le mode verrouillé.</li><li>Dans l’onglet « Règles », remplace tout par ce texte, puis publie.<pre>${h(regles(crea))}</pre><button class="bouton second" data-act="copier-regles">Copier les règles</button></li><li>Dans l’onglet « Données », copie l’adresse de la base et colle-la ici.<form data-form="creer" class="forme"><label>Adresse de la base<input id="url" name="u" required placeholder="https://….firebasedatabase.app" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></label><p class="erreur" id="err" role="alert"></p><button class="bouton">Connecter</button></form></li></ol>`;
   const panRejoindre = () => `<h2>Rejoindre un foyer</h2>${invit ? `<p>Tu as reçu une invitation. Les menus et la liste de ce foyer remplaceront ceux de ce téléphone.</p><p class="erreur" id="err" role="alert"></p><div class="bas"><button class="bouton" data-act="accepter">Rejoindre le foyer</button></div>` : `<p>Colle ici le lien d’invitation reçu. Les menus de ce foyer remplaceront ceux de ce téléphone.</p><form data-form="rejoindre" class="forme"><label>Lien d’invitation<input id="lien" name="l" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="erreur" id="err" role="alert"></p><button class="bouton">Rejoindre</button></form>`}`;
-  const panInviter = () => { const l = MEMOIRE.versLien(MEMOIRE.foyer), q = qrcode(0, 'L'); q.addData(l); q.make(); return `<h2>Inviter</h2><p>Scanne ce code avec l’autre téléphone, ou envoie le lien par message.</p><div class="qr">${q.createSvgTag({ scalable: true, margin: 2 })}</div><div class="actions"><button class="bouton" data-act="envoyer-lien">${icone('partage')} Envoyer le lien</button></div><p class="aide">Sur iPhone, installe d’abord l’appli sur l’écran d’accueil, puis colle le lien dans Foyer, « J’ai une invitation ».</p>`; };
+  const panInviter = () => { const l = MEMOIRE.versLien(MEMOIRE.foyer); return `<h2>Inviter</h2><p>Scanne ce code avec l’autre téléphone, ou envoie le lien par message.</p><div class="qr">${codeQr(l, 'L', Math.min(largeurCode(), innerHeight * .58))}</div><div class="actions"><button class="bouton" data-act="envoyer-lien">${icone('partage')} Envoyer le lien</button></div><p class="aide">Sur iPhone, installe d’abord l’appli sur l’écran d’accueil, puis colle le lien dans Foyer, « J’ai une invitation ».</p>`; };
   async function connecter(f, bouton) {
     const e = D.querySelector('#err'); e.textContent = ''; bouton.disabled = true;
     try { await MEMOIRE.connecter(f); localStorage.removeItem('popote-code'); invit = null; periode = null; fermer(); vue = 'foyer'; afficher(true); dire('C’est connecté. Vos menus sont partagés.'); }
@@ -276,7 +309,7 @@
   const copier = async t => { try { await navigator.clipboard.writeText(t); dire('Copié'); } catch { dire('Copie impossible. Sélectionne le texte à la main.'); } };
 
   // ---------- Actions ----------
-  const ajouteRec = (n, f) => { const s = sansAccent(n); if (Object.values(E().rec || {}).some(x => x?.n && sansAccent(x.n) === s)) return dire('Déjà dans tes récurrents'); const pr = PRODUITS.find(x => sansAccent(x.n) === s); maj({ ['rec/' + neuf()]: { n, r: pr?.r || devineRayon(n), f: f ?? pr?.f ?? 4 } }); };
+  const ajouteRec = (n, f, r, q) => { const s = sansAccent(n); if (Object.values(E().rec || {}).some(x => x?.n && sansAccent(x.n) === s)) return dire('Déjà dans tes récurrents'); const pr = PRODUITS.find(x => sansAccent(x.n) === s); maj({ ['rec/' + neuf()]: { n, ...(q ? { q } : {}), r: r || pr?.r || devineRayon(n), f: f ?? pr?.f ?? 4 } }); };
   const place = (j, m, id, n) => { maj({ [`plan/${j}/${m}`]: { r: id, n: n || reg().p } }); };
   const A = {
     aller: d => { vue = d.v; choix = null; nbVues = 24; afficher(true); },
@@ -300,18 +333,26 @@
     'c-go': () => { const plan = proposer(casesCompo(), compo); fermer(); maj({ ...plan, 'reg/envies': compo.envies.length ? compo.envies : null, 'reg/viande': compo.viande, 'reg/repas': compo.repas }); const n = Object.keys(plan).length; dire(n ? `${n} repas proposés, touche un plat pour le changer` : 'Aucune recette ne convient, assouplis les critères'); },
     recurrents: () => { rechercheProduit = ''; ouvrirPanneau(panRecurrents); }, idee: d => { ajouteRec(d.n); remplir(); }, 'oter-rec': d => { maj({ ['rec/' + d.k]: null }); remplir(); },
     'rec-ici': d => { const x = E().rec[d.k], p = P(); maj(estDu(x, p) ? { [`rec/${d.k}/force`]: null, [`rec/${d.k}/skip`]: p, ...(x.last === p ? { [`rec/${d.k}/last`]: x.prec || null } : {}) } : { [`rec/${d.k}/skip`]: null, [`rec/${d.k}/force`]: p }); remplir(); },
+    produit: d => { const x = E().plus?.[d.k]; produit = x ? { id: d.k, n: x.n, q: x.q || '', r: x.r } : { n: $('#ajout')?.value.trim() || '', q: '', r: '' }; if (!x && produit.n) Object.assign(produit, lireProduit(produit.n)); ouvrirPanneau(panProduit); },
+    recette: d => { const x = E().recettes?.[d.id]; maRecette = x ? { ...x, id: d.id } : { n: '', g: 'plat', t: 30, p: reg().p, i: '', f: '', e: '' }; ouvrirPanneau(panRecette, true); D.scrollTop = 0; },
+    'oter-recette': () => { if (!confirmer) { confirmer = true; D.querySelector('[data-act=oter-recette]').textContent = 'Touche encore pour supprimer'; setTimeout(() => { confirmer = false; const b = D.querySelector('[data-act=oter-recette]'); if (b) b.textContent = 'Supprimer cette recette'; }, 3500); return; } const id = maRecette.id; confirmer = false; fermer(); maj({ ['recettes/' + id]: null, ['fav/m_' + id]: null }); dire('Recette supprimée'); },
     partager: () => { const l = liste(P()).items.filter(x => !x.fait); if (!l.length) return dire('La liste est vide'); envoyer('Liste de courses', rayonsVus.filter(r => l.some(x => x.r === r)).map(r => RAYONS[r].toUpperCase() + '\n' + l.filter(x => x.r === r).map(x => '- ' + x.nom + (x.q ? ' : ' + x.q : '')).join('\n')).join('\n\n')); },
     'nouvelle-carte': () => { brouillon = { nom: '', num: '', coul: 0, commun: true }; ouvrirPanneau(panNouvelle); }, scan: scanner, lampe: (d, b) => lampe(b), 'stop-scan': () => { arretScan(); brouillon.scan = false; remplir(); }, couleur: d => { garde(); brouillon.coul = +d.v; remplir(); },
-    carte: d => { vueCarte = d.id; ouvrirPanneau(panCarte); navigator.wakeLock?.request('screen').then(v => { if (D.open) verrou = v; else v.release(); }).catch(() => { }); },
+    'code-grand': () => { codeGrand = !codeGrand; remplir(); D.scrollTop = 0; },
+    carte: d => { vueCarte = d.id; codeGrand = false; ouvrirPanneau(panCarte); navigator.wakeLock?.request('screen').then(v => { if (D.open) verrou = v; else v.release(); }).catch(() => { }); },
     'oter-carte': () => { if (!E().cartes?.[vueCarte]) { const c = cartesLocales(); delete c[vueCarte]; MEMOIRE.ecrire('popote-cartes', c); fermer(); afficher(); } else { fermer(); maj({ ['cartes/' + vueCarte]: null }); } },
     personnes: d => maj({ 'reg/p': Math.min(20, Math.max(1, reg().p + +d.d)) }), evite: d => maj({ ['evite/' + d.v]: E().evite?.[d.v] ? null : true }),
     creer: () => { crea = localStorage.getItem('popote-code') || MEMOIRE.nouveauCode(); localStorage.setItem('popote-code', crea); ouvrirPanneau(panCreer); }, 'copier-regles': () => copier(regles(crea)),
     rejoindre: () => { invit = null; ouvrirPanneau(panRejoindre); }, accepter: (d, b) => connecter(invit, b), inviter: () => ouvrirPanneau(panInviter), 'envoyer-lien': () => envoyer('Notre foyer Popote', MEMOIRE.versLien(MEMOIRE.foyer)),
     quitter: () => { MEMOIRE.quitter(); afficher(); dire('Ce téléphone n’est plus relié. Tes menus restent ici.'); }
   };
+  let confirmer = false;
   const filtrer = () => { nbVues = 24; afficher(); };
   document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) A[b.dataset.act](b.dataset, b); });
-  document.addEventListener('input', e => { if (e.target.id === 'q') { filtre.q = e.target.value; nbVues = 24; $('#resultats').innerHTML = resultats(); observer(); } });
+  let relit = 0;
+  document.addEventListener('input', e => {
+    if (e.target.id === 'ring') { clearTimeout(relit); relit = setTimeout(() => { const c = $('#compris'); if (c) c.innerHTML = compris(e.target.value); }, 250); }
+    if (e.target.id === 'q') { filtre.q = e.target.value; nbVues = 24; $('#resultats').innerHTML = resultats(); observer(); } });
   document.addEventListener('change', async e => {
     const t = e.target;
     if (t.dataset.reg) { periode = null; maj({ ['reg/' + t.dataset.reg]: +t.value }); }
@@ -323,9 +364,12 @@
   });
   document.addEventListener('submit', e => {
     e.preventDefault(); const f = e.target, b = f.querySelector('button.bouton');
-    if (f.dataset.form === 'plus') { const n = f.n.value.trim(); if (!n) return; f.n.value = ''; maj({ ['plus/' + neuf()]: { n, r: devineRayon(n) } }); $('#ajout')?.focus(); }
+    if (f.dataset.form === 'plus') { const n = f.n.value.trim(); if (!n) return; f.n.value = ''; const x = lireProduit(n); maj({ ['plus/' + neuf()]: { n: x.n, ...(x.q ? { q: x.q } : {}), r: devineRayon(x.n) } }); $('#ajout')?.focus(); }
+    if (f.dataset.form === 'produit') { const n = f.n.value.trim(), q = f.q.value.trim(); if (!n) return; const r = f.r.value || devineRayon(n), id = produit.id; if (f.rec?.checked) { ajouteRec(n, 4, r, q); } else maj({ ['plus/' + (id || neuf())]: { ...(id ? E().plus?.[id] : {}), n, q: q || null, r } }); if ($('#ajout')) $('#ajout').value = ''; fermer(); if (!f.rec?.checked) dire(id ? 'Produit modifié' : `${n} : ajouté au rayon ${RAYONS[r]}`); }
+    if (f.dataset.form === 'libre') { const n = f.n.value.trim(); if (n) A.libre({ v: n }); }
+    if (f.dataset.form === 'recette') { const n = f.n.value.trim(), i = f.i.value.trim(); if (!n || !i) return; const id = maRecette.id || neuf(); maj({ ['recettes/' + id]: { n, g: f.g.value, t: +f.t.value, p: +f.p.value, i, f: f.f.value.trim(), e: [...f.querySelectorAll('[name=e]:checked')].map(c => c.value).join('') } }); majRecettes(); dire(maRecette.id ? 'Recette modifiée' : 'Recette ajoutée à la base'); A.ouvrir({ id: 'm_' + id }); D.scrollTop = 0; }
     if (f.dataset.form === 'rec') { const n = f.n.value.trim(); if (!n) return; ajouteRec(n); remplir(); $('#nrec').focus(); }
-    if (f.dataset.form === 'carte') { garde(); const num = brouillon.num.trim(), nom = brouillon.nom.trim(); if (!num || !nom) return; const c = { nom, num, coul: brouillon.coul, fmt: brouillon.lu === num ? brouillon.fmt : formatDe(num.replace(/\s/g, '')) }; if (brouillon.lu !== num) c.num = num.replace(/\s/g, ''); try { codeSvg(c); } catch { return dire('Ce numéro ne donne pas un code valide. Vérifie-le.'); } const id = neuf(), commun = brouillon.commun; fermer(); if (commun) maj({ ['cartes/' + id]: c }); else { MEMOIRE.ecrire('popote-cartes', { ...cartesLocales(), [id]: c }); afficher(); } dire('Carte enregistrée'); }
+    if (f.dataset.form === 'carte') { garde(); const num = brouillon.num.trim(), nom = brouillon.nom.trim(); if (!num || !nom) return; const c = { nom, num, coul: brouillon.coul, fmt: brouillon.lu === num ? brouillon.fmt : formatDe(num.replace(/\s/g, '')) }; if (brouillon.lu !== num) c.num = num.replace(/\s/g, ''); try { dessinCode(c); } catch { return dire('Ce numéro ne donne pas un code valide. Vérifie-le.'); } const id = neuf(), commun = brouillon.commun; fermer(); if (commun) maj({ ['cartes/' + id]: c }); else { MEMOIRE.ecrire('popote-cartes', { ...cartesLocales(), [id]: c }); afficher(); } dire('Carte enregistrée'); }
     if (f.dataset.form === 'creer') connecter({ u: f.u.value, c: crea }, b);
     if (f.dataset.form === 'rejoindre') { const i = MEMOIRE.depuisLien(f.l.value); if (!i) $('#err').textContent = 'Ce lien n’est pas une invitation complète. Copie-le en entier.'; else connecter(i, b); }
   });
