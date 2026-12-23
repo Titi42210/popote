@@ -15,6 +15,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
+<script>
+// Affichage choisi sur ce téléphone, appliqué avant le premier dessin.
+window.appliquerTheme = () => {
+  let t = null; try { t = localStorage.getItem('popote-theme'); } catch { }
+  const r = document.documentElement; if (t) r.dataset.theme = t; else delete r.dataset.theme;
+  document.querySelector('meta[name=color-scheme]').content = { clair: 'only light', sombre: 'dark' }[t] || 'light dark';
+  document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => { m.content = (t ? t === 'sombre' : i === 1) ? '#10131C' : '#F3F5F9'; });
+};
+appliquerTheme();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
