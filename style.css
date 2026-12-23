@@ -52,6 +52,12 @@ nav button[aria-current]{color:var(--bleu);background:var(--bleu-pale)}
 textarea{font:inherit;color:inherit;line-height:1.45;resize:vertical}input:not([type=checkbox]),select,textarea{min-height:48px;width:100%;border:1px solid var(--trait);border-radius:12px;background:var(--carte);padding:8px 14px;font-size:16px;min-width:0}
 input::placeholder,textarea::placeholder{color:var(--doux)}
 .avance{height:8px;border-radius:4px;background:var(--trait);overflow:hidden;margin-top:18px}.avance i{display:block;height:100%;background:var(--vert);border-radius:4px;transition:width .3s}
+.onglets{margin:0 0 12px}
+.service{margin-top:26px}.service h2{margin-bottom:12px}.service h2 span{font:600 15px Instrument,sans-serif;color:var(--doux);letter-spacing:0;margin-left:4px}.service>.bouton{margin-top:14px;width:100%}
+.menus{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.menu-fete{display:grid;align-content:start;text-align:left;background:var(--carte);border:1px solid var(--trait);border-radius:20px;overflow:hidden;padding:0 0 14px}.menu-fete .image{display:flex;justify-content:center;gap:10px;padding:14px 12px;margin-bottom:12px}.menu-fete svg{width:29%;max-width:96px}.menu-fete b{font:700 18px/1.2 var(--titre);padding:0 16px}.menu-fete i{font-style:normal;font-size:14px;line-height:1.4;color:var(--doux);padding:5px 16px 0}
+.plats{margin-top:16px;display:grid;gap:8px}.plats button{display:grid;grid-template-columns:58px 1fr 20px;align-items:center;gap:12px;width:100%;text-align:left;padding:6px 12px 6px 6px;border:1px solid var(--trait);border-radius:16px}.fiche .plats .image{display:block;margin:0;padding:6px;border-radius:12px}.fiche .plats .image svg:not(.ic){display:block;width:100%}.plats i{display:block;font-style:normal;font-size:13px;color:var(--doux)}.plats b{font-weight:650;line-height:1.25}
+.retour{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-10px 0 4px;color:var(--bleu);font-weight:650}
 .compte{color:var(--doux);font-size:14px;margin:8px 0 12px}
 .rayon{background:var(--carte);border:1px solid var(--trait);border-radius:18px;margin-bottom:12px;overflow:hidden}
 .rayon h3,.rayon summary{display:flex;justify-content:space-between;align-items:center;padding:13px 16px 9px;font:700 17px var(--titre)}.rayon summary{cursor:pointer;padding-bottom:13px}.rayon h3 span,.rayon summary span{font:600 14px Instrument,sans-serif;color:var(--doux)}

@@ -12,6 +12,8 @@
     raclette: ['Raclettes et fromages fondus', r => r.ing.raclette || r.ing.reblochon || r.ing.montdor || r.id === 'fondue' || r.ing.tomefraiche], saumon: ['Saumon', r => r.ing.saumon || r.ing.saumonfume], poisson: ['Poisson et fruits de mer', r => r.principal === 'P'], boeuf: ['Bœuf', r => ['boeufhache', 'boeufbraiser', 'steak', 'steakhache', 'steaksurgele', 'rotiboeuf', 'filetboeuf', 'potbolo'].some(k => r.ing[k])], couscous: ['Couscous et semoule', r => r.dessin === 'couscous' || /^Couscous/.test(r.nom)], tajine: ['Tajines', r => /^Tajine/.test(r.nom)], burger: ['Burgers et tacos', r => ['burger', 'sandwich', 'tacos', 'pita'].includes(r.dessin)],
     pdt: ['Pommes de terre', r => (r.ing.pommedeterre || 0) >= 700], soupe: ['Soupes', r => /^(Soupe|Velouté|Minestrone|Gaspacho|Ramen)/.test(r.nom)], salade: ['Salades', r => r.dessin === 'salade'], gratin: ['Gratins et lasagnes', r => /^(Gratin|Lasagnes|Parmentier|Hachis|Tartiflette)/.test(r.nom)], oeuf: ['Œufs et omelettes', r => (r.ing.oeuf || 0) >= 6], dessert: ['Desserts et goûters', r => r.envies.has('dessert')], base: ['Pâtes et bases maison', r => r.envies.has('base')]
   };
+  // Un dessert ou un menu de fête ne se range pas avec les quiches ou les plats au poulet.
+  for (const t in TYPES) if (!['perso', 'dessert', 'base'].includes(t)) { const f = TYPES[t][1]; TYPES[t][1] = r => !r.plats && !r.envies.has('dessert') && f(r); }
   const CODES = { s: 'street', l: 'sain', k: 'enfants', r: 'reconfort', b: 'budget', m: 'monde', j: 'asie', u: 'simple', A: 'amerique', E: 'est', O: 'orient', G: 'mediterranee', I: 'inde', F: 'afrique', i: 'epice', a: 'avance', d: 'dessert', f: 'base' };
   // Recettes comptées en pièces : nombre obtenu avec les quantités de base.
   const PIECES = { gaufres: [15, 'gaufres'], cookies: [12, 'cookies'], 'pate-pizza': [3, 'pizzas'], 'cake-jambon-olives': [8, 'parts'], 'cake-jambon-olives-mozza': [8, 'parts'] };
@@ -39,11 +41,34 @@
     const tout = { ...F.ing, ...lireIng(ing) }; for (const k in tout) if (!tout[k]) delete tout[k];
     ajoute(F.id + '-' + id, nom, F.dessin, coul, t ? +t : F.temps, s, sansRetrait(F.env + env), tout, F.et.map(x => { x = x.replace('{p}', geste); if (!tout.parmesan) x = x.replace(' Termine avec le parmesan.', ''); if (!tout.riz) x = x.replace(', et lance la cuisson du riz', '').replace(', puis sers avec le riz', ', puis sers aussitôt'); return x; }), F.dessin);
   });
+  // Fêtes : chaque plat garde ses occasions et sa place dans le repas ; il n'est jamais proposé pour un jour ordinaire.
+  const FETES = { N: 'Noël', R: 'Nouvel An', E: 'Épiphanie', C: 'Chandeleur', V: 'Saint-Valentin', M: 'Mardi gras', S: 'Saint-Patrick', P: 'Pâques', F: 'Fête des mères et des pères', T: '14 juillet et été', H: 'Halloween', G: 'Thanksgiving', K: 'Hanouka', L: 'Nouvel An lunaire', D: 'Aïd et ramadan', A: 'Anniversaires' };
+  const SERVICES = { menu: 'Menus complets', a: 'Apéritif', e: 'Entrées', p: 'Plats', g: 'Accompagnements', s: 'Desserts' };
+  const fetes = {};
+  window.FETES_TXT.trim().split('\n').forEach(l => {
+    const [tete, nom, d, temps, quand, service, env, ing, et] = l.split('|'), [id, combien] = tete.split('@'), [dessin, coul] = d.split(':'), o = lireIng(ing);
+    if (combien) { const [n, ...mot] = combien.split(' '); PIECES[id] = [+n, mot.join(' ')]; }
+    ajoute(id, nom, dessin, coul, +temps, o.asperge || o.fraise ? 'pe' : '*', env + (service === 's' ? 'd' : ''), o, et.split(' / '), dessin);
+    fetes[id] = Object.assign(R[R.length - 1], { quand, service, horsMenu: true });
+  });
+  // Quantités pour n personnes. Un gâteau « 8 parts » se fait toujours entier.
+  const besoin = (r, n) => {
+    const o = {};
+    if (r.plats) r.plats.forEach(p => { const x = besoin(p, couverts(p, n)); for (const k in x) o[k] = (o[k] || 0) + x[k]; });
+    else for (const k in r.ing) o[k] = r.ing[k] * n / 4;
+    return o;
+  };
+  const couverts = (r, n) => r.pieces?.[1] === 'parts' ? 4 * Math.ceil(n / r.pieces[0]) : n;
+  window.MENUS_TXT.trim().split('\n').forEach(l => {
+    const [id, nom, quand, plats, et] = l.split('|'), p = plats.split(',').map(x => fetes[x]);
+    ajoute('menu-' + id, nom, 'menu', 'roj', Math.max(...p.map(x => x.temps)), '*', '', besoin({ plats: p }, 4), et.split(' / '), 'menu');
+    Object.assign(R[R.length - 1], { quand, service: 'menu', plats: p, horsMenu: true });
+  });
   const PRODUITS = []; window.PRODUITS_TXT.trim().split('\n').forEach(l => { const [r, t] = l.split('|'); t.split(',').forEach(x => { const [n, f] = x.split(':'); PRODUITS.push({ n, r, f: +f }); }); });
   const sansAccent = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/’/g, "'");
   // Ordre mélangé mais stable, pour varier les plats à l'écran.
   const melange = t => { let n = 7; for (const c of t) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0; return n; };
-  const parId = {}; const ranger = r => { r.ordre = melange(r.id + 'popote'); parId[r.id] = r; r.cherche = sansAccent(r.nom + ' ' + Object.keys(r.ing).map(k => ING[k].des).join(' ')); return r; }; R.forEach(ranger);
+  const parId = {}; const ranger = r => { r.ordre = melange(r.id + 'popote'); parId[r.id] = r; r.cherche = sansAccent(r.nom + ' ' + [...(r.quand || '')].map(c => FETES[c]).join(' ') + ' ' + (r.plats || []).map(p => p.nom).join(' ') + ' ' + Object.keys(r.ing).map(k => ING[k].des).join(' ')); return r; }; R.forEach(ranger);
   const ajouter = (...x) => { ajoute(...x); return ranger(R[R.length - 1]); };
   // Quantité lisible : « 3 oignons », « 1,2 kg », « 2 c. à s. »
   const nb = n => String(Math.round(n * 100) / 100).replace('.', ',');
@@ -56,5 +81,5 @@
     return u ? t + ' ' + u + p : t;
   }
   const nomIng = (k, q) => { const i = ING[k]; return i.unite ? i.des : q >= 2 ? i.des : i.un; };
-  window.BASE = { RAYONS, ENVIES, CUISINES, TYPES, ING, RECETTES: R, parId, PRODUITS, sansAccent, quantite, nomIng, ajouter };
+  window.BASE = { RAYONS, ENVIES, CUISINES, TYPES, ING, RECETTES: R, parId, PRODUITS, sansAccent, quantite, nomIng, ajouter, FETES, SERVICES, besoin, couverts };
 })();

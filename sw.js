@@ -1,6 +1,6 @@
 // Garde l'appli utilisable sans réseau (au fond du magasin). Le réseau passe en premier pour rester à jour.
-const CACHE = 'popote-8';
-const FICHIERS = ['./', 'style.css', 'manifest.webmanifest', 'js/ingredients.js', 'js/recettes.js', 'js/familles.js', 'js/produits.js', 'js/base.js', 'js/saisie.js', 'js/dessins.js', 'js/synchro.js', 'js/app.js', 'lib/qrcode.js', 'lib/jsbarcode.min.js', 'lib/zxing.min.js', 'polices/bricolage-grotesque-latin-wght-normal.woff2', 'polices/instrument-sans-latin-wght-normal.woff2', 'icones/icone-192.png'];
+const CACHE = 'popote-9';
+const FICHIERS = ['./', 'style.css', 'manifest.webmanifest', 'js/ingredients.js', 'js/recettes.js', 'js/familles.js', 'js/fetes.js', 'js/produits.js', 'js/base.js', 'js/saisie.js', 'js/dessins.js', 'js/synchro.js', 'js/app.js', 'lib/qrcode.js', 'lib/jsbarcode.min.js', 'lib/zxing.min.js', 'polices/bricolage-grotesque-latin-wght-normal.woff2', 'polices/instrument-sans-latin-wght-normal.woff2', 'icones/icone-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('popote-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
