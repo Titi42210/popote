@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 6;
+  const VERSION = 7;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -186,8 +186,8 @@
 
   // ---------- Panneau ----------
   const D = $('#panneau'); let panneau = null;
-  function ouvrirPanneau(fn, large) { panneau = fn; D.className = large ? 'large' : ''; remplir(); if (!D.open) D.showModal(); D.scrollTop = 0; }
-  const remplir = () => { D.classList.toggle('clair', panneau === panCarte || panneau === panInviter); D.innerHTML = `<button class="rond fermer" data-act="fermer" aria-label="Fermer">${icone('croix')}</button>${panneau()}`; };
+  function ouvrirPanneau(fn, large) { panneau = fn; D.className = large ? 'large' : ''; remplir(); if (!D.open) { D.showModal(); tracer(); } D.scrollTop = 0; }
+  const remplir = () => { D.classList.toggle('clair', panneau === panCarte || panneau === panInviter); D.innerHTML = `<button class="rond fermer" data-act="fermer" aria-label="Fermer">${icone('croix')}</button>${panneau()}`; if (D.open) tracer(); };
   const fermer = () => D.close(); D.addEventListener('close', () => { arretScan(); panneau = null; D.innerHTML = ''; }); D.addEventListener('click', e => { if (e.target === D) fermer(); });
   let bulle; function dire(t) { const b = $('#bulle'); b.textContent = t; if (b.showPopover) { try { b.hidePopover(); b.showPopover(); } catch { } } b.classList.add('vu'); clearTimeout(bulle); bulle = setTimeout(() => { b.classList.remove('vu'); try { b.hidePopover(); } catch { } }, 2800); }
 
@@ -249,25 +249,50 @@
   const FORMATS = { EAN_13: 'EAN13', EAN_8: 'EAN8', UPC_A: 'UPC', CODE_128: 'CODE128', CODE_39: 'CODE39', ITF: 'ITF', CODABAR: 'codabar', QR_CODE: 'QR' };
   let brouillon = null, lecteur = null, verrou = null;
   const charge = src => new Promise((ok, non) => { if (document.querySelector(`script[src="${src}"]`)?.dataset.pret) return ok(); const s = document.createElement('script'); s.src = src; s.onload = () => { s.dataset.pret = 1; ok(); }; s.onerror = () => { s.remove(); non(new Error('chargement')); }; document.head.append(s); });
-  // Le code est dessiné avec des traits posés sur la page, jamais avec une image : certains téléphones grisent les images.
-  // Chaque trait tombe sur un nombre entier de pixels de l'écran, pour rester bien noir.
-  const pixel = (place, modules) => Math.max(1, Math.floor(place * devicePixelRatio / modules)) / devicePixelRatio;
-  const suites = l => (l.match(/1+|0+/g) || []).map(t => [t[0] === '1', t.length]);
-  const traits = (l, u) => suites(l).map(([noir, n]) => `<i${noir ? ' class="n"' : ''} style="--t:${n * u}px"></i>`).join('');
+  // Le mode sombre de Samsung Internet repeint les pages, même les dessins et les images, sans que le site puisse le refuser.
+  // Il ne touche pas aux surfaces 3D (WebGL) ni aux vidéos : le code y est donc peint avec son propre fond blanc.
+  // Tout est en pixels entiers de l'écran, pour des traits bien nets.
+  let plan = null, toile = null;
+  const pixel = (place, modules) => Math.max(1, Math.floor(place * devicePixelRatio / modules));
+  const cadre = (nom, l, H, noirs) => { plan = { l, h: H, noirs }; return `<div class="toile" role="img" aria-label="${nom}" style="width:${l / devicePixelRatio}px;height:${H / devicePixelRatio}px"></div>`; };
+  const suites = (l, fn) => { let x = 0; for (const t of l.match(/1+|0+/g) || []) { if (t[0] === '1') fn(x, t.length); x += t.length; } };
   function codeBarres(c, place, grand) {
-    const o = {}; JsBarcode(o, c.num, { format: c.fmt }); const bits = o.encodings.map(x => x.data).join(''); if (!bits) throw new Error('code');
-    const u = pixel(place, bits.length + 20);
-    return `<div class="barres${grand ? ' debout' : ''}" role="img" aria-label="Code-barres" style="--marge:${10 * u}px">${traits(bits, u)}</div>`;
+    const o = {}; JsBarcode(o, c.num, { format: c.fmt }); const bits = o.encodings.map(x => x.data).join('').replace(/^0+|0+$/g, ''); if (!bits) throw new Error('code');
+    const n = bits.length + 22, u = pixel(place, n), bord = 6 * u, noirs = [], haut = Math.round((grand ? Math.min(innerWidth * .56, 300) : Math.min(innerHeight * .38, 260)) * devicePixelRatio);
+    suites(bits, (x, t) => noirs.push(grand ? [bord, (x + 11) * u, haut, t * u] : [(x + 11) * u, bord, t * u, haut]));
+    return grand ? cadre('Code-barres', haut + 2 * bord, n * u, noirs) : cadre('Code-barres', n * u, haut + 2 * bord, noirs);
   }
   function codeQr(texte, niveau, place) {
-    const q = qrcode(0, niveau); q.addData(texte); q.make(); const n = q.getModuleCount(), u = pixel(place, n + 8);
-    return `<div class="carre" role="img" aria-label="QR code" style="padding:${4 * u}px">${Array.from({ length: n }, (_, y) => `<div style="height:${u}px">${traits(Array.from({ length: n }, (_, x) => +q.isDark(y, x)).join(''), u)}</div>`).join('')}</div>`;
+    const q = qrcode(0, niveau); q.addData(texte); q.make(); const n = q.getModuleCount(), u = pixel(place, n + 8), noirs = [];
+    for (let y = 0; y < n; y++) suites(Array.from({ length: n }, (_, x) => +q.isDark(y, x)).join(''), (x, t) => noirs.push([(x + 4) * u, (y + 4) * u, t * u, u]));
+    return cadre('QR code', (n + 8) * u, (n + 8) * u, noirs);
   }
+  const surface = () => Object.assign(document.createElement('canvas'), { width: plan.l, height: plan.h });
+  function peindre2d(c) { const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, plan.l, plan.h); x.fillStyle = '#000'; for (const r of plan.noirs) x.fillRect(...r); return c; }
+  function peindre3d(c) {
+    const g = c.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true }); if (!g) return peindre2d(surface());
+    g.clearColor(1, 1, 1, 1); g.clear(g.COLOR_BUFFER_BIT); g.enable(g.SCISSOR_TEST); g.clearColor(0, 0, 0, 1);
+    for (const [x, y, l, H] of plan.noirs) { g.scissor(x, plan.h - y - H, l, H); g.clear(g.COLOR_BUFFER_BIT); }
+    return c;
+  }
+  function enVideo() {
+    const c = peindre2d(surface()), v = document.createElement('video'); v.muted = v.playsInline = true; v.disablePictureInPicture = true; v.srcObject = c.captureStream();
+    let n = 0; const redit = () => { if (v.isConnected && n++ < 20) { peindre2d(c); setTimeout(redit, 100); } }; setTimeout(redit); v.play().catch(() => v.replaceWith(c)); return v;
+  }
+  const videoChoisie = () => MEMOIRE.lire('popote-code', '') === 'video';
+  function tracer() {
+    toile?.getContext?.('webgl')?.getExtension('WEBGL_lose_context')?.loseContext(); toile = null;
+    const b = D.querySelector('.toile'); if (!b) return;
+    toile = videoChoisie() && HTMLCanvasElement.prototype.captureStream ? enVideo() : peindre3d(surface()); b.append(toile);
+    // Recale la surface sur un pixel entier : un demi-pixel de décalage griserait les bords.
+    const r = b.getBoundingClientRect(), d = devicePixelRatio, ecart = v => (Math.round(v * d) - v * d) / d; Object.assign(toile.style, { left: ecart(r.left) + 'px', top: ecart(r.top + D.scrollTop) + 'px' });
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && D.classList.contains('clair')) tracer(); });
   addEventListener('resize', () => { if (D.classList.contains('clair')) remplir(); });
   const largeurCode = () => innerWidth >= 700 ? 500 : innerWidth - 12;
   const dessinCode = (c, grand) => c.fmt === 'QR' ? codeQr(c.num, 'M', Math.min(largeurCode(), innerHeight * .6)) : codeBarres(c, grand ? innerHeight - 170 : largeurCode(), grand);
   let vueCarte = null, codeGrand = false;
-  const panCarte = () => { const c = toutesCartes()[vueCarte]; if (!c) return ''; let code; try { code = dessinCode(c, codeGrand); } catch { code = '<p>Ce code ne peut pas être dessiné. Donne le numéro à la caisse.</p>'; } return `<div class="caisse${codeGrand ? ' grand' : ''}"><h2>${h(c.nom)}</h2><div class="code">${code}</div><p class="numero">${h(c.num.replace(/(\d{4})(?=\d)/g, '$1 '))}</p><div class="actions">${c.fmt === 'QR' ? '' : `<button class="bouton" data-act="code-grand">${codeGrand ? 'Réduire' : 'Agrandir le code'}</button>`}<button class="bouton second" data-act="oter-carte">Supprimer la carte</button></div></div>`; };
+  const panCarte = () => { const c = toutesCartes()[vueCarte]; if (!c) return ''; let code; try { code = dessinCode(c, codeGrand); } catch { code = '<p>Ce code ne peut pas être dessiné. Donne le numéro à la caisse.</p>'; } return `<div class="caisse${codeGrand ? ' grand' : ''}"><h2>${h(c.nom)}</h2><div class="code">${code}</div><p class="numero">${h(c.num.replace(/(\d{4})(?=\d)/g, '$1 '))}</p><div class="actions">${c.fmt === 'QR' ? '' : `<button class="bouton" data-act="code-grand">${codeGrand ? 'Réduire' : 'Agrandir le code'}</button>`}<button class="bouton second" data-act="oter-carte">Supprimer la carte</button></div><button class="bouton second" data-act="code-autre">Toujours gris ? Mettre le fond en blanc</button></div>`; };
   const panNouvelle = () => `<h2>Ajouter une carte</h2>${brouillon.scan ? `<div class="scan"><video id="video" playsinline muted></video><i></i><button class="lampe" id="lampe" data-act="lampe" aria-pressed="false" hidden>Lampe</button></div><p class="aide">Place le code dans le cadre, à une quinzaine de centimètres. S’il fait sombre, allume la lampe.</p><button class="bouton second" data-act="stop-scan">Taper le numéro</button>`
     : `${brouillon.num ? '' : `<div class="actions"><button class="bouton" data-act="scan">${icone('carte')} Scanner le code-barres</button><label class="bouton second">Depuis une photo<input type="file" id="photo" accept="image/*" class="cache"></label></div>`}
     <form data-form="carte" class="forme"><label>Magasin<input name="nom" id="cnom" required maxlength="30" value="${h(brouillon.nom)}" placeholder="Super U" autocomplete="off"></label><label>Numéro de la carte<input name="num" id="cnum" required maxlength="80" value="${h(brouillon.num)}" autocomplete="off" inputmode="numeric"></label>
@@ -341,6 +366,7 @@
     'oter-recette': () => { if (!confirmer) { confirmer = true; D.querySelector('[data-act=oter-recette]').textContent = 'Touche encore pour supprimer'; setTimeout(() => { confirmer = false; const b = D.querySelector('[data-act=oter-recette]'); if (b) b.textContent = 'Supprimer cette recette'; }, 3500); return; } const id = maRecette.id; confirmer = false; fermer(); maj({ ['recettes/' + id]: null, ['fav/m_' + id]: null }); dire('Recette supprimée'); },
     partager: () => { const l = liste(P()).items.filter(x => !x.fait); if (!l.length) return dire('La liste est vide'); envoyer('Liste de courses', rayonsVus.filter(r => l.some(x => x.r === r)).map(r => RAYONS[r].toUpperCase() + '\n' + l.filter(x => x.r === r).map(x => '- ' + x.nom + (x.q ? ' : ' + x.q : '')).join('\n')).join('\n\n')); },
     'nouvelle-carte': () => { brouillon = { nom: '', num: '', coul: 0, commun: true }; ouvrirPanneau(panNouvelle); }, scan: scanner, lampe: (d, b) => lampe(b), 'stop-scan': () => { arretScan(); brouillon.scan = false; remplir(); }, couleur: d => { garde(); brouillon.coul = +d.v; remplir(); },
+    'code-autre': () => { MEMOIRE.ecrire('popote-code', videoChoisie() ? '' : 'video'); remplir(); dire('Affichage du code changé'); },
     'code-grand': () => { codeGrand = !codeGrand; remplir(); D.scrollTop = 0; },
     carte: d => { vueCarte = d.id; codeGrand = false; ouvrirPanneau(panCarte); navigator.wakeLock?.request('screen').then(v => { if (D.open) verrou = v; else v.release(); }).catch(() => { }); },
     'oter-carte': () => { if (!E().cartes?.[vueCarte]) { const c = cartesLocales(); delete c[vueCarte]; MEMOIRE.ecrire('popote-cartes', c); fermer(); afficher(); } else { fermer(); maj({ ['cartes/' + vueCarte]: null }); } },
