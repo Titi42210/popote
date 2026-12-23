@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 9;
+  const VERSION = 10;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -369,7 +369,7 @@
     libre: d => { const c = choix; choix = null; vue = 'semaine'; maj({ [`plan/${c.j}/${c.m}`]: d.v ? { t: d.v } : null }); scrollTo(0, 0); },
     onglet: d => { fetes = !!d.v; nbVues = 24; afficher(); }, occasion: d => { occasion = d.v; deplie.clear(); afficher(); }, deplier: d => { deplie.add(d.v); $('#resultats').innerHTML = resultats(); }, 'tout-fetes': () => { occasion = ''; filtre.q = ''; deplie.clear(); afficher(); },
     'retour-menu': () => { fiche = fiche.retour; ouvrirPanneau(panFiche, true); },
-    ouvrir: d => { if (D.open && panneau === panFiche && parId[fiche.id].plats) { fiche = { id: d.id, n: couverts(parId[d.id], fiche.n), retour: fiche }; return ouvrirPanneau(panFiche, true); } fiche = { id: d.id, j: d.j, m: d.m, n: d.j ? repas(d.j, d.m).n || 4 : parId[d.id].pieces ? 4 : reg().p }; ouvrirPanneau(panFiche, true); },
+    ouvrir: d => { if (D.open && panneau === panFiche && parId[fiche.id].plats) { fiche = { id: d.id, n: couverts(parId[d.id], fiche.n, parId[fiche.id]), retour: fiche }; return ouvrirPanneau(panFiche, true); } fiche = { id: d.id, j: d.j, m: d.m, n: d.j ? repas(d.j, d.m).n || 4 : parId[d.id].pour ? parId[d.id].pour : parId[d.id].pieces ? 4 : reg().p }; ouvrirPanneau(panFiche, true); },
     'fiche-n': d => { fiche.n = Math.min(30, Math.max(1, fiche.n + +d.d)); if (fiche.j) maj({ [`plan/${fiche.j}/${fiche.m}/n`]: fiche.n }); remplir(); },
     retirer: () => { const f = fiche; fermer(); maj({ [`plan/${f.j}/${f.m}`]: null }); },
     autre: () => { const p = proposer([{ j: fiche.j, m: fiche.m }], { envies: (reg().envies || []).filter(e => TOUTES[e]), viande: reg().viande ?? 99 }); const x = Object.values(p)[0]; if (!x) return dire('Pas d’autre idée avec ces critères'); x.n = fiche.n; fiche.id = x.r; maj(p); remplir(); D.scrollTop = 0; },
