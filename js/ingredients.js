@@ -1,7 +1,8 @@
 // Catalogue des ingrédients.
 // clé | singulier | pluriel | unité | rayon | grammes par unité | type
-// Rayons : L fruits et légumes, B boucherie, P poissonnerie, C crèmerie et frais,
-//          E épicerie, M cuisines du monde, S surgelés, A boulangerie, V boissons, X placard (à vérifier)
+// Rayons : L fruits et légumes, B boucherie et charcuterie, P poissonnerie, C fromages, laitages et frais,
+//          E épicerie, M cuisines du monde, S surgelés, A boulangerie, V boissons,
+//          F apéritif, Q friandises, G petit-déjeuner, X placard (à vérifier)
 // Type : v légume, R viande rouge, C porc et charcuterie, V volaille, P poisson et fruits de mer
 window.INGREDIENTS_TXT = `
 ail|Ail|Ail|gousse|L|5|
@@ -72,9 +73,9 @@ echineporc|Échine de porc|Échine de porc|g|B|1|C
 porchache|Porc haché|Porc haché|g|B|1|C
 saucisse|Saucisse de Toulouse|Saucisses de Toulouse||B|125|C
 chorizo|Chorizo|Chorizo|g|B|1|C
-lardon|Lardons|Lardons|g|C|1|C
-jambon|Jambon blanc|Jambon blanc|tranche|C|45|C
-jambonsec|Jambon cru|Jambon cru|tranche|C|20|C
+lardon|Lardons|Lardons|g|B|1|C
+jambon|Jambon blanc|Jambon blanc|tranche|B|45|C
+jambonsec|Jambon cru|Jambon cru|tranche|B|20|C
 saumon|Pavé de saumon|Pavés de saumon||P|130|P
 cabillaud|Dos de cabillaud|Dos de cabillaud|g|P|1|P
 lieu|Filet de lieu noir|Filets de lieu noir|g|P|1|P
@@ -144,8 +145,8 @@ pruneau|Pruneaux|Pruneaux|g|E|0|
 raisinsec|Raisins secs|Raisins secs|g|E|0|
 amande|Amandes effilées|Amandes effilées|g|E|0|
 noix|Cerneaux de noix|Cerneaux de noix|g|E|0|
-cajou|Noix de cajou|Noix de cajou|g|E|0|
-cacahuete|Cacahuètes|Cacahuètes|g|E|0|
+cajou|Noix de cajou|Noix de cajou|g|F|0|
+cacahuete|Cacahuètes|Cacahuètes|g|F|0|
 chapelure|Chapelure|Chapelure|g|E|0|
 vinblanc|Vin blanc sec|Vin blanc sec|ml|V|0|
 vinrouge|Vin rouge|Vin rouge|ml|V|0|
@@ -198,7 +199,7 @@ artichaut|Cœur d’artichaut|Cœurs d’artichaut|g|S|1|v
 bananeplantain|Banane plantain|Bananes plantain||L|0|
 abricotsec|Abricots secs|Abricots secs|g|E|0|
 aneth|Aneth|Aneth|bouquet|L|0|
-siroperable|Sirop d’érable|Sirop d’érable|cs|E|0|
+siroperable|Sirop d’érable|Sirop d’érable|cs|G|0|
 choucroute|Choucroute cuite|Choucroute cuite|g|C|1|v
 saucissefumee|Saucisse fumée|Saucisses fumées||B|250|C
 sarrasin|Graines de sarrasin|Graines de sarrasin|g|E|1|
@@ -259,8 +260,8 @@ levurefraiche|Levure boulangère fraîche|Levure boulangère fraîche|g|C|0|
 selfin|Sel fin|Sel fin|g|X|0|
 levurechimique|Levure chimique|Levure chimique|sachet|X|0|
 olivesvertes|Olives vertes dénoyautées|Olives vertes dénoyautées|g|E|1|
-jambonde|Jambon blanc (en dés)|Jambon blanc (en dés)|g|C|1|C
+jambonde|Jambon blanc (en dés)|Jambon blanc (en dés)|g|B|1|C
 sucreroux|Sucre roux|Sucre roux|g|X|0|
-chocolait|Chocolat au lait|Chocolat au lait|g|G|1|
-chocoblanc|Chocolat blanc|Chocolat blanc|g|G|1|
+chocolait|Chocolat au lait|Chocolat au lait|g|Q|1|
+chocoblanc|Chocolat blanc|Chocolat blanc|g|Q|1|
 `;

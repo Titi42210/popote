@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 7;
+  const VERSION = 8;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -40,7 +40,7 @@
   const autorisee = r => { const ev = E().evite; if (!ev) return true; return !Object.keys(r.ing).some(k => ev[k] || Object.keys(GROUPES).some(g => ev['g_' + g] && GROUPES[g][1](k))); };
 
   // ---------- Liste de courses ----------
-  const rayonsVus = 'LABPCEMGSVHNKZD'.split('');
+  const rayonsVus = Object.keys(RAYONS).filter(r => r !== 'X');
   const estDu = (x, p) => { if (x.skip === p) return false; if (x.force === p || x.last === p) return true; if (!x.f) return false; return !x.last || ecart(p, x.last) >= x.f * 7 - 3; };
   function liste(p) {
     const besoin = {}, pour = {}, coches = E().coches?.[p] || {}, items = [], placard = [];
@@ -50,8 +50,8 @@
       if (!i) continue; const reste = !fait && eu ? b - eu : b;
       (i.rayon === 'X' ? placard : items).push({ cle, type: 'i', nom: nomIng(k, Math.ceil(reste)), q: i.rayon === 'X' ? '' : quantite(k, reste, true), note: !fait && eu ? 'en plus de ce que tu as déjà pris' : [...pour[k]].join(', '), r: i.rayon, fait, val: b });
     }
-    for (const id in E().rec || {}) { const x = E().rec[id]; if (x?.n && estDu(x, p)) items.push({ cle: id, type: 'r', nom: x.n, q: x.q || '', note: 'Récurrent', r: x.r, fait: x.last === p }); }
-    for (const id in E().plus || {}) { const x = E().plus[id]; if (x?.n && (!x.ok || x.ok === p)) items.push({ cle: id, type: 'p', nom: x.n, q: x.q || '', note: '', r: x.r, fait: x.ok === p }); }
+    for (const id in E().rec || {}) { const x = E().rec[id]; if (x?.n && estDu(x, p)) items.push({ cle: id, type: 'r', nom: x.n, q: x.q || '', note: 'Récurrent', r: rayonActuel(x), fait: x.last === p }); }
+    for (const id in E().plus || {}) { const x = E().plus[id]; if (x?.n && (!x.ok || x.ok === p)) items.push({ cle: id, type: 'p', nom: x.n, q: x.q || '', note: '', r: rayonActuel(x), fait: x.ok === p }); }
     const tri = (a, b) => a.fait - b.fait || a.nom.localeCompare(b.nom, 'fr'); items.sort(tri); placard.sort(tri);
     return { items, placard, faits: items.filter(x => x.fait).length };
   }
@@ -61,7 +61,12 @@
     else if (type === 'p') maj({ [`plus/${cle}/ok`]: E().plus[cle].ok ? null : p });
     else { const l = liste(p), x = [...l.items, ...l.placard].find(i => i.cle === cle); maj({ [`coches/${p}/${cle}`]: x.fait ? null : Math.max(x.val, 1e-3) }); }
   }
-  const DEVINE = [[/shampo|savon|dentif|creme (hydr|sol)|deo|rasoir|coton|maquill|mascara|gel douche|parfum|mouchoir|papier toil|serviettes hyg|tampon/, 'H'], [/lessive|eponge|sopalin|essuie|poubelle|nettoy|javel|vaisselle|lingette|desodor/, 'N'], [/croquette|litiere|chat|chien|patee/, 'Z'], [/couche|bebe/, 'K'], [/eau|jus|soda|coca|biere|vin\b|sirop/, 'V'], [/pain|brioche|croissant/, 'A'], [/yaourt|lait|fromage|beurre|creme|oeuf/, 'C'], [/glace|surgel/, 'S'], [/cafe|the\b|cereale|biscuit|confiture|chocolat|gateau|gouter/, 'G'], [/pile|ampoule|bougie|cadeau/, 'D']];
+  const DEVINE = [[/surgel|\bglaces?\b/, 'S'], [/couche|bebe|petits? pots?\b|biberon/, 'K'], [/croquette|litiere|\bchats?\b|\bchiens?\b|patee/, 'Z'], [/papier (toil|wc|hyg)|\bpq\b|mouchoir|lessive|eponge|sopalin|essuie|poubelle|nettoy|javel|vaisselle|lingette|desodor|adoucissant/, 'N'], [/shampo|savon|dentif|brosse a dent|creme (hydr|sol)|\bdeo|rasoir|coton|maquill|mascara|gel douche|parfum|serviettes? hyg|tampon/, 'H'],
+    [/\blivre|magazine|journal|cahier|stylo|feutre|crayon|enveloppe|timbre|carte d.anniv/, 'J'], [/chaussette|\bcollants?\b|culotte|calecon|\bslips?\b|t.?shirt|pyjama|pantalon|\bpulls?\b|vetement/, 'T'], [/chips|aperit|\bapero|cacahuete|pistache|cracker|bretzel|gressin/, 'F'], [/bonbon|friandise|chewing|sucette|guimauve|nougat/, 'Q'],
+    [/\beaux?\b|\bjus\b|soda|coca|biere|\bvins?\b|sirop|limonade/, 'V'], [/\bgateau/, 'G'], [/yaourt|\blait(?!ue)|fromage|beurre|creme|oeuf/, 'C'], [/\bpains?\b|brioche|croissant|baguette/, 'A'], [/jambon|saucisse|saucisson|charcut|viande|poulet|steak|\broti/, 'B'], [/poisson|saumon|crevette|cabillaud/, 'P'], [/laitue|salade/, 'L'], [/\bcafe|\bthes?\b|cereale|biscuit|confiture|gouter|chocolat (en )?(poudre|chaud)/, 'G'], [/chocolat/, 'Q'], [/pile|ampoule|bougie|cadeau/, 'D']];
+  // Produits déjà enregistrés dans leur ancien rayon : ils suivent le nouveau rangement, sauf si le rayon a été choisi à la main.
+  const ANCIEN = { 'papier toilette': 'H', mouchoirs: 'H', chocolat: 'G', sucre: 'G', farine: 'G', jambon: 'C', chips: 'E', timbres: 'D' };
+  const rayonActuel = x => !x.c && ANCIEN[sansAccent(x.n)] === x.r ? devineRayon(x.n) : RAYONS[x.r] ? x.r : 'D';
   function devineRayon(n) { const s = sansAccent(n), pr = PRODUITS.find(x => sansAccent(x.n) === s); if (pr) return pr.r; const ig = Object.values(ING).find(i => [i.un, i.des].some(x => sansAccent(x) === s) || s.length > 3 && sansAccent(i.des).startsWith(s.replace(/s$/, ''))); if (ig && ig.rayon !== 'X') return ig.rayon; const d = DEVINE.find(([x]) => x.test(s)); return d ? d[1] : ig ? 'E' : 'D'; }
   const neuf = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -216,7 +221,7 @@
     return `<h2>Produits récurrents</h2><p>Ils reviennent tout seuls dans la liste, au rythme que tu choisis. Le compteur repart quand tu les coches.</p>
     <form class="ajouter" data-form="rec"><label class="cache" for="nrec">Nouveau produit</label><input id="nrec" name="n" placeholder="Shampoing, café, lessive…" autocomplete="off" maxlength="60"><button class="bouton" aria-label="Ajouter">${icone('plus')}</button></form>
     ${ids.length ? `<ul class="recurrents">${ids.map(i => { const x = rec[i], ici = estDu(x, p); return `<li><div><b>${h(x.n)}</b><button class="petit" data-act="oter-rec" data-k="${h(i)}" aria-label="Supprimer ${h(x.n)}">${icone('croix')}</button></div><div><select data-rec="${h(i)}" aria-label="Rythme de ${h(x.n)}">${options(FREQ, x.f)}</select><button class="puce" data-act="rec-ici" data-k="${h(i)}" aria-pressed="${ici}">${ici ? 'Dans la liste' : 'Ajouter à la liste'}</button></div></li>`; }).join('')}</ul>` : ''}
-    <h3>Idées à ajouter d’un geste</h3>${'HNGCALVESKZD'.split('').map(r => { const xs = PRODUITS.filter(x => x.r === r && !noms.has(sansAccent(x.n)) && sansAccent(x.n).includes(q)); return xs.length ? `<h4>${RAYONS[r]}</h4><div class="puces libre">${xs.map(x => `<button class="puce" data-act="idee" data-n="${h(x.n)}">${h(x.n)}</button>`).join('')}</div>` : ''; }).join('')}`;
+    <h3>Idées à ajouter d’un geste</h3>${rayonsVus.map(r => { const xs = PRODUITS.filter(x => x.r === r && !noms.has(sansAccent(x.n)) && sansAccent(x.n).includes(q)); return xs.length ? `<h4>${RAYONS[r]}</h4><div class="puces libre">${xs.map(x => `<button class="puce" data-act="idee" data-n="${h(x.n)}">${h(x.n)}</button>`).join('')}</div>` : ''; }).join('')}`;
   }
 
   // ---------- Produit saisi à la main ----------
@@ -337,7 +342,7 @@
   const copier = async t => { try { await navigator.clipboard.writeText(t); dire('Copié'); } catch { dire('Copie impossible. Sélectionne le texte à la main.'); } };
 
   // ---------- Actions ----------
-  const ajouteRec = (n, f, r, q) => { const s = sansAccent(n); if (Object.values(E().rec || {}).some(x => x?.n && sansAccent(x.n) === s)) return dire('Déjà dans tes récurrents'); const pr = PRODUITS.find(x => sansAccent(x.n) === s); maj({ ['rec/' + neuf()]: { n, ...(q ? { q } : {}), r: r || pr?.r || devineRayon(n), f: f ?? pr?.f ?? 4 } }); };
+  const ajouteRec = (n, f, r, q, c) => { const s = sansAccent(n); if (Object.values(E().rec || {}).some(x => x?.n && sansAccent(x.n) === s)) return dire('Déjà dans tes récurrents'); const pr = PRODUITS.find(x => sansAccent(x.n) === s); maj({ ['rec/' + neuf()]: { n, ...(q ? { q } : {}), ...(c ? { c: 1 } : {}), r: r || pr?.r || devineRayon(n), f: f ?? pr?.f ?? 4 } }); };
   const place = (j, m, id, n) => { maj({ [`plan/${j}/${m}`]: { r: id, n: n || reg().p } }); };
   const A = {
     aller: d => { vue = d.v; choix = null; nbVues = 24; afficher(true); },
@@ -361,7 +366,7 @@
     'c-go': () => { const plan = proposer(casesCompo(), compo); fermer(); maj({ ...plan, 'reg/envies': compo.envies.length ? compo.envies : null, 'reg/viande': compo.viande, 'reg/repas': compo.repas }); const n = Object.keys(plan).length; dire(n ? `${n} repas proposés, touche un plat pour le changer` : 'Aucune recette ne convient, assouplis les critères'); },
     recurrents: () => { rechercheProduit = ''; ouvrirPanneau(panRecurrents); }, idee: d => { ajouteRec(d.n); remplir(); }, 'oter-rec': d => { maj({ ['rec/' + d.k]: null }); remplir(); },
     'rec-ici': d => { const x = E().rec[d.k], p = P(); maj(estDu(x, p) ? { [`rec/${d.k}/force`]: null, [`rec/${d.k}/skip`]: p, ...(x.last === p ? { [`rec/${d.k}/last`]: x.prec || null } : {}) } : { [`rec/${d.k}/skip`]: null, [`rec/${d.k}/force`]: p }); remplir(); },
-    produit: d => { const x = E().plus?.[d.k]; produit = x ? { id: d.k, n: x.n, q: x.q || '', r: x.r } : { n: $('#ajout')?.value.trim() || '', q: '', r: '' }; if (!x && produit.n) Object.assign(produit, lireProduit(produit.n)); ouvrirPanneau(panProduit); },
+    produit: d => { const x = E().plus?.[d.k]; produit = x ? { id: d.k, n: x.n, q: x.q || '', r: rayonActuel(x) } : { n: $('#ajout')?.value.trim() || '', q: '', r: '' }; if (!x && produit.n) Object.assign(produit, lireProduit(produit.n)); ouvrirPanneau(panProduit); },
     recette: d => { const x = E().recettes?.[d.id]; maRecette = x ? { ...x, id: d.id } : { n: '', g: 'plat', t: 30, p: reg().p, i: '', f: '', e: '' }; ouvrirPanneau(panRecette, true); D.scrollTop = 0; },
     'oter-recette': () => { if (!confirmer) { confirmer = true; D.querySelector('[data-act=oter-recette]').textContent = 'Touche encore pour supprimer'; setTimeout(() => { confirmer = false; const b = D.querySelector('[data-act=oter-recette]'); if (b) b.textContent = 'Supprimer cette recette'; }, 3500); return; } const id = maRecette.id; confirmer = false; fermer(); maj({ ['recettes/' + id]: null, ['fav/m_' + id]: null }); dire('Recette supprimée'); },
     partager: () => { const l = liste(P()).items.filter(x => !x.fait); if (!l.length) return dire('La liste est vide'); envoyer('Liste de courses', rayonsVus.filter(r => l.some(x => x.r === r)).map(r => RAYONS[r].toUpperCase() + '\n' + l.filter(x => x.r === r).map(x => '- ' + x.nom + (x.q ? ' : ' + x.q : '')).join('\n')).join('\n\n')); },
@@ -396,7 +401,7 @@
   document.addEventListener('submit', e => {
     e.preventDefault(); const f = e.target, b = f.querySelector('button.bouton');
     if (f.dataset.form === 'plus') { const n = f.n.value.trim(); if (!n) return; f.n.value = ''; const x = lireProduit(n); maj({ ['plus/' + neuf()]: { n: x.n, ...(x.q ? { q: x.q } : {}), r: devineRayon(x.n) } }); $('#ajout')?.focus(); }
-    if (f.dataset.form === 'produit') { const n = f.n.value.trim(), q = f.q.value.trim(); if (!n) return; const r = f.r.value || devineRayon(n), id = produit.id; if (f.rec?.checked) { ajouteRec(n, 4, r, q); } else maj({ ['plus/' + (id || neuf())]: { ...(id ? E().plus?.[id] : {}), n, q: q || null, r } }); if ($('#ajout')) $('#ajout').value = ''; fermer(); if (!f.rec?.checked) dire(id ? 'Produit modifié' : `${n} : ajouté au rayon ${RAYONS[r]}`); }
+    if (f.dataset.form === 'produit') { const n = f.n.value.trim(), q = f.q.value.trim(); if (!n) return; const r = f.r.value || devineRayon(n), id = produit.id; if (f.rec?.checked) { ajouteRec(n, 4, r, q, !!f.r.value); } else maj({ ['plus/' + (id || neuf())]: { ...(id ? E().plus?.[id] : {}), n, q: q || null, r, c: f.r.value ? 1 : null } }); if ($('#ajout')) $('#ajout').value = ''; fermer(); if (!f.rec?.checked) dire(id ? 'Produit modifié' : `${n} : ajouté au rayon ${RAYONS[r]}`); }
     if (f.dataset.form === 'libre') { const n = f.n.value.trim(); if (n) A.libre({ v: n }); }
     if (f.dataset.form === 'recette') { const n = f.n.value.trim(), i = f.i.value.trim(); if (!n || !i) return; const id = maRecette.id || neuf(); maj({ ['recettes/' + id]: { n, g: f.g.value, t: +f.t.value, p: +f.p.value, i, f: f.f.value.trim(), e: [...f.querySelectorAll('[name=e]:checked')].map(c => c.value).join('') } }); majRecettes(); dire(maRecette.id ? 'Recette modifiée' : 'Recette ajoutée à la base'); A.ouvrir({ id: 'm_' + id }); D.scrollTop = 0; }
     if (f.dataset.form === 'rec') { const n = f.n.value.trim(); if (!n) return; ajouteRec(n); remplir(); $('#nrec').focus(); }
