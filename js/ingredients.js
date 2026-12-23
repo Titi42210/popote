@@ -317,6 +317,7 @@ confiture|Confiture de fraises|Confiture de fraises|cs|G|20|
 cremarron|Crème de marrons|Crème de marrons|g|G|1|
 caramelbeurre|Caramel au beurre salé|Caramel au beurre salé|g|G|1|
 cognac|Cognac|Cognac|ml|V|1|
+armagnac|Armagnac|Armagnac|ml|V|1|
 rhum|Rhum ambré|Rhum ambré|ml|V|1|
 champagne|Champagne ou crémant|Champagne ou crémant|ml|V|1|
 biere|Bière brune|Bière brune|ml|V|1|
