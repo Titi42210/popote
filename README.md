@@ -9,6 +9,8 @@ Nos menus de la semaine, avec la liste de courses qui se remplit toute seule.
 
 Aucune donnée personnelle n'est dans ce dépôt : les menus, listes et cartes restent sur les téléphones et dans la base Firebase du foyer.
 
-Ajouter une recette : une ligne dans `js/recettes.js` (le format est expliqué en haut du fichier), avec les ingrédients de `js/ingredients.js`.
+Ajouter une recette du foyer : dans l'appli, onglet « Recettes », « Créer une recette ».
+
+Ajouter une recette à la base commune : une ligne dans `js/recettes.js` (le format est expliqué en haut du fichier), avec les ingrédients de `js/ingredients.js`.
 
 Bibliothèques embarquées dans `lib/` : ZXing (Apache 2.0), JsBarcode (MIT), qrcode-generator (MIT). Polices : Bricolage Grotesque et Instrument Sans (OFL).
