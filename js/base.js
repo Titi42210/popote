@@ -1,6 +1,7 @@
 // Transforme les textes de données en recettes utilisables.
 (function () {
-  const RAYONS = { L: 'Fruits et légumes', A: 'Boulangerie', B: 'Boucherie', P: 'Poissonnerie', C: 'Crèmerie et frais', E: 'Épicerie', M: 'Cuisines du monde', G: 'Petit-déjeuner et goûter', S: 'Surgelés', V: 'Boissons', H: 'Hygiène et beauté', N: 'Entretien', K: 'Bébé', Z: 'Animaux', D: 'Maison et divers', X: 'À vérifier dans le placard' };
+  // Dans l'ordre du parcours en magasin, de l'entrée à la caisse : c'est l'ordre de la liste de courses.
+  const RAYONS = { J: 'Librairie et papeterie', H: 'Beauté et hygiène', K: 'Bébé', T: 'Vêtements', N: 'Produits ménagers', D: 'Maison et divers', Z: 'Animaux', V: 'Boissons', F: 'Apéritif', E: 'Épicerie', M: 'Cuisines du monde', G: 'Petit-déjeuner et goûter', Q: 'Friandises', C: 'Fromages, laitages et frais', L: 'Fruits et légumes', B: 'Boucherie et charcuterie', P: 'Poissonnerie', A: 'Boulangerie', S: 'Surgelés', X: 'À vérifier dans le placard' };
   const ENVIES = { street: 'Street food', veggie: 'Végétarien', sain: 'Sain et léger', legumes: 'Plein de légumes', sansviande: 'Sans viande', rapide: 'Rapide', simple: 'Goûts simples', budget: 'Petit budget', enfants: 'Pour les enfants', reconfort: 'Réconfortant', epice: 'Épicé', avance: 'Préparé d’avance' };
   const CUISINES = { orient: 'Maghreb et Orient', asie: 'Asie', amerique: 'Amérique', est: 'Europe de l’Est', mediterranee: 'Italie, Grèce, Espagne', inde: 'Inde', afrique: 'Afrique et îles' };
   // Types de plats, pour chercher « une pizza » ou « du poulet ».

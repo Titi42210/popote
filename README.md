@@ -4,7 +4,7 @@ Nos menus de la semaine, avec la liste de courses qui se remplit toute seule.
 
 - 813 recettes originales, classées par envie (street food, végétarien, plein de légumes…) par type de plat, par cuisine et par saison.
 - Une semaine réglable, à remplir soi-même ou à faire proposer.
-- Une liste de courses rangée par rayon, avec les produits récurrents et les cartes de fidélité.
+- Une liste de courses rangée par rayon, dans l'ordre du parcours en magasin, avec les produits récurrents et les cartes de fidélité.
 - Un partage entre deux téléphones par Firebase Realtime Database.
 
 Aucune donnée personnelle n'est dans ce dépôt : les menus, listes et cartes restent sur les téléphones et dans la base Firebase du foyer.
