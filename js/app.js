@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 15;
+  const VERSION = 16;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -293,9 +293,9 @@
   const pixel = (place, modules) => Math.max(1, Math.floor(place * devicePixelRatio / modules));
   const cadre = (nom, l, H, noirs) => { plan = { l, h: H, noirs }; return `<div class="toile" role="img" aria-label="${nom}" style="width:${l / devicePixelRatio}px;height:${H / devicePixelRatio}px"></div>`; };
   const suites = (l, fn) => { let x = 0; for (const t of l.match(/1+|0+/g) || []) { if (t[0] === '1') fn(x, t.length); x += t.length; } };
-  function codeBarres(c, place, grand) {
+  function codeBarres(c, place, grand, hauteur) {
     const o = {}; JsBarcode(o, c.num, { format: c.fmt }); const bits = o.encodings.map(x => x.data).join('').replace(/^0+|0+$/g, ''); if (!bits) throw new Error('code');
-    const n = bits.length + 22, u = pixel(place, n), bord = 6 * u, noirs = [], haut = Math.round((grand ? Math.min(innerWidth * .56, 300) : Math.min(innerHeight * .38, 260)) * devicePixelRatio);
+    const n = bits.length + 22, u = pixel(place, n), bord = 6 * u, noirs = [], haut = Math.round((grand ? Math.min(innerWidth * .56, 300) : hauteur) * devicePixelRatio);
     suites(bits, (x, t) => noirs.push(grand ? [bord, (x + 11) * u, haut, t * u] : [(x + 11) * u, bord, t * u, haut]));
     return grand ? cadre('Code-barres', haut + 2 * bord, n * u, noirs) : cadre('Code-barres', n * u, haut + 2 * bord, noirs);
   }
@@ -327,9 +327,17 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && D.classList.contains('clair')) tracer(); });
   addEventListener('resize', () => { if (D.classList.contains('clair')) remplir(); });
   const largeurCode = () => innerWidth >= 700 ? 500 : innerWidth - 12;
-  const dessinCode = (c, grand) => c.fmt === 'QR' ? codeQr(c.num, 'M', Math.min(largeurCode(), innerHeight * .6)) : codeBarres(c, grand ? innerHeight - 170 : largeurCode(), grand);
-  let vueCarte = null, codeGrand = false;
-  const panCarte = () => { const c = toutesCartes()[vueCarte]; if (!c) return ''; let code; try { code = dessinCode(c, codeGrand); } catch { code = '<p>Ce code ne peut pas être dessiné. Donne le numéro à la caisse.</p>'; } return `<div class="caisse${codeGrand ? ' grand' : ''}"><h2>${h(c.nom)}</h2><div class="code">${code}</div><p class="numero">${h(c.num.replace(/(\d{4})(?=\d)/g, '$1 '))}</p><div class="actions">${c.fmt === 'QR' ? '' : `<button class="bouton" data-act="code-grand">${codeGrand ? 'Réduire' : 'Agrandir le code'}</button>`}<button class="bouton second" data-act="oter-carte">Supprimer la carte</button></div><button class="bouton second" data-act="code-autre">Toujours gris ? Mettre le fond en blanc</button></div>`; };
+  function dessinCode(c, t) {
+    const [, l, haut, carre] = TAILLES[t], max = largeurCode();
+    if (c.fmt === 'QR') return codeQr(c.num, 'M', carre ? Math.min(carre, max) : Math.min(max, innerHeight * .6));
+    return t === 'c' ? codeBarres(c, innerHeight - 170, true) : codeBarres(c, l ? Math.min(l, max) : max, false, haut || Math.min(innerHeight * .38, 260));
+  }
+  // Tailles du code, au choix : les bornes fixes veulent un petit code, les douchettes préfèrent parfois un grand.
+  // « Petit » fait environ 36 mm de large, comme sur une vraie carte. Le choix est gardé sur le téléphone.
+  const TAILLES = { p: ['Petit', 210, 90, 130], m: ['Moyen', 290, 130, 200], g: ['Grand', 0, 0, 0], c: ['Couché'] };
+  const taille = () => { const t = MEMOIRE.lire('popote-taille', 'p'); return TAILLES[t] ? t : 'p'; };
+  let vueCarte = null;
+  const panCarte = () => { const c = toutesCartes()[vueCarte]; if (!c) return ''; const t = c.fmt === 'QR' && taille() === 'c' ? 'g' : taille(); let code; try { code = dessinCode(c, t); } catch { code = '<p>Ce code ne peut pas être dessiné. Donne le numéro à la caisse.</p>'; } return `<div class="caisse${t === 'c' ? ' grand' : ''}"><h2>${h(c.nom)}</h2><div class="code">${code}</div><p class="numero">${h(c.num.replace(/(\d{4})(?=\d)/g, '$1 '))}</p><div class="segments" role="group" aria-label="Taille du code">${Object.keys(TAILLES).filter(k => k !== 'c' || c.fmt !== 'QR').map(k => `<button data-act="taille" data-v="${k}" aria-pressed="${t === k}">${TAILLES[k][0]}</button>`).join('')}</div><p class="aide">Le lecteur ne le lit pas ? Essaie une autre taille.</p><div class="actions"><button class="bouton second" data-act="oter-carte">Supprimer la carte</button></div><button class="bouton second" data-act="code-autre">Toujours gris ? Mettre le fond en blanc</button></div>`; };
   const panNouvelle = () => `<h2>Ajouter une carte</h2>${brouillon.scan ? `<div class="scan"><video id="video" playsinline muted></video><i></i><button class="lampe" id="lampe" data-act="lampe" aria-pressed="false" hidden>Lampe</button></div><p class="aide">Place le code dans le cadre, à une quinzaine de centimètres. S’il fait sombre, allume la lampe.</p><button class="bouton second" data-act="stop-scan">Taper le numéro</button>`
     : `${brouillon.num ? '' : `<div class="actions"><button class="bouton" data-act="scan">${icone('carte')} Scanner le code-barres</button><label class="bouton second">Depuis une photo<input type="file" id="photo" accept="image/*" class="cache"></label></div>`}
     <form data-form="carte" class="forme"><label>Magasin<input name="nom" id="cnom" required maxlength="30" value="${h(brouillon.nom)}" placeholder="Super U" autocomplete="off"></label><label>Numéro de la carte<input name="num" id="cnum" required maxlength="80" value="${h(brouillon.num)}" autocomplete="off" inputmode="numeric"></label>
@@ -440,8 +448,8 @@
     partager: () => { const l = liste(P()).items.filter(x => !x.fait); if (!l.length) return dire('La liste est vide'); envoyer('Liste de courses', rayonsVus.filter(r => l.some(x => x.r === r)).map(r => RAYONS[r].toUpperCase() + '\n' + l.filter(x => x.r === r).map(x => '- ' + x.nom + (x.q ? ' : ' + x.q : '')).join('\n')).join('\n\n')); },
     'nouvelle-carte': () => { brouillon = { nom: '', num: '', coul: 0, commun: true }; ouvrirPanneau(panNouvelle); }, scan: scanner, lampe: (d, b) => lampe(b), 'stop-scan': () => { arretScan(); brouillon.scan = false; remplir(); }, couleur: d => { garde(); brouillon.coul = +d.v; remplir(); },
     'code-autre': () => { MEMOIRE.ecrire('popote-code', videoChoisie() ? '' : 'video'); remplir(); dire('Affichage du code changé'); },
-    'code-grand': () => { codeGrand = !codeGrand; remplir(); D.scrollTop = 0; },
-    carte: d => { vueCarte = d.id; codeGrand = false; ouvrirPanneau(panCarte); navigator.wakeLock?.request('screen').then(v => { if (D.open) verrou = v; else v.release(); }).catch(() => { }); },
+    taille: d => { MEMOIRE.ecrire('popote-taille', d.v); remplir(); D.scrollTop = 0; },
+    carte: d => { vueCarte = d.id; ouvrirPanneau(panCarte); navigator.wakeLock?.request('screen').then(v => { if (D.open) verrou = v; else v.release(); }).catch(() => { }); },
     'oter-carte': () => { if (!E().cartes?.[vueCarte]) { const c = cartesLocales(); delete c[vueCarte]; MEMOIRE.ecrire('popote-cartes', c); fermer(); afficher(); } else { fermer(); maj({ ['cartes/' + vueCarte]: null }); } },
     personnes: d => maj({ 'reg/p': Math.min(20, Math.max(1, reg().p + +d.d)) }), evite: d => maj({ ['evite/' + d.v]: E().evite?.[d.v] ? null : true }),
     creer: () => { crea = localStorage.getItem('popote-code') || MEMOIRE.nouveauCode(); localStorage.setItem('popote-code', crea); ouvrirPanneau(panCreer); }, 'copier-regles': () => copier(regles(crea)),
