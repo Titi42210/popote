@@ -16,7 +16,7 @@
   for (const t in TYPES) if (!['perso', 'dessert', 'base'].includes(t)) { const f = TYPES[t][1]; TYPES[t][1] = r => !r.plats && !r.envies.has('dessert') && f(r); }
   const CODES = { s: 'street', l: 'sain', k: 'enfants', r: 'reconfort', b: 'budget', m: 'monde', j: 'asie', u: 'simple', A: 'amerique', E: 'est', O: 'orient', G: 'mediterranee', I: 'inde', F: 'afrique', i: 'epice', a: 'avance', d: 'dessert', f: 'base' };
   // Recettes comptées en pièces : nombre obtenu avec les quantités de base.
-  const PIECES = { gaufres: [15, 'gaufres'], cookies: [12, 'cookies'], 'pate-pizza': [3, 'pizzas'], 'cake-jambon-olives': [8, 'parts'], 'cake-jambon-olives-mozza': [8, 'parts'] };
+  const PIECES = { gaufres: [15, 'gaufres'], cookies: [12, 'cookies'], 'muffins-chocolat': [12, 'muffins'], brownie: [12, 'parts'], 'pate-pizza': [3, 'pizzas'], 'cake-jambon-olives': [8, 'parts'], 'cake-jambon-olives-mozza': [8, 'parts'] };
   const ING = {};
   window.INGREDIENTS_TXT.trim().split('\n').forEach(l => { const [id, un, des, unite, rayon, g, type] = l.split('|'); ING[id] = { id, un, des, unite, rayon, g: +g, type }; });
   const lireIng = t => { const o = {}; t.split(',').forEach(x => { const [k, q] = x.split(' '); o[k] = +q; }); return o; };

@@ -1,4 +1,4 @@
-// L'affiche des menus en PDF : un dessin SVG aux dimensions d'une feuille A4, peint en image puis rangé dans un PDF, le tout dans le téléphone.
+// L'affiche des menus en PDF : un dessin SVG aux dimensions d'une feuille A4, peint en image (js/peintre.js) puis rangé dans un PDF, le tout dans le téléphone.
 window.AFFICHE = (() => {
   // ---------- Personnages : tête centrée en 0,0, environ 180 de large ----------
   const PERSO = (() => {
@@ -136,10 +136,11 @@ function marmite({c='#2446B8',c2='#17307F',visage=true,yeux='ouvert',w=1}={}){
   }
   const plat = (r, x, y, t) => `<svg x="${x - t / 2}" y="${y - t / 2}" width="${t}" height="${t}" viewBox="0 0 200 200">${dessinPlat(r).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
 
-  // s = { dates, jours: [{ nom, num, repas: [{ moment, nom, r }] }] } ; r est la recette, absente pour « Restes » ou « Restaurant ».
+  // s = { titre, dates, jours: [{ nom, num, repas: [{ moment, nom, r, plus: [texte] }] }] }
+  // r est la recette, absente pour « Restes » ou « Restaurant » ; plus : deuxième plat et dessert, en petit dessous.
   function dessiner(s) {
     const P = PERSO, n = s.jours.length, pas = Math.min(746 / n, 150), haut = 142 + (746 - pas * n) / 2, k = pas - 9, t = k * .86;
-    let d = `<rect width="${W}" height="${H}" fill="#FFC93C"/>${rayons(W / 2, 980, '#FFDB70', 22)}` + texte('Au menu cette semaine', W / 2, 62, 720, 58, { g: 800, a: 'middle', c: '#E63946', bord: '#fff', max: 1 }) + texte(s.dates, W / 2, 110, 700, 23, { a: 'middle', max: 1 });
+    let d = `<rect width="${W}" height="${H}" fill="#FFC93C"/>${rayons(W / 2, 980, '#FFDB70', 22)}` + texte(s.titre, W / 2, 62, 720, 58, { g: 800, a: 'middle', c: '#E63946', bord: '#fff', max: 1 }) + texte(s.dates, W / 2, 110, 700, 23, { a: 'middle', max: 1 });
     s.jours.forEach((j, i) => {
       const y = haut + i * pas, m = y + k / 2, c = COULEURS[i % 7], l = 590 / (j.repas.length || 1);
       d += `<rect x="34" y="${y + 4}" width="726" height="${k}" rx="22" fill="${N}"/><rect x="34" y="${y}" width="726" height="${k}" rx="22" fill="#fff" stroke="${N}" stroke-width="3.5"/><path d="M56 ${y}H158V${y + k}H56a22 22 0 0 1-22-22V${y + 22}a22 22 0 0 1 22-22Z" fill="${c}" stroke="${N}" stroke-width="3.5"/>`
@@ -149,7 +150,10 @@ function marmite({c='#2446B8',c2='#17307F',visage=true,yeux='ouvert',w=1}={}){
         const x0 = 168 + q * l, xt = x0 + (x.r ? t + 10 : 14), seul = j.repas.length === 1;
         if (q) d += `<path d="M${x0 - 2} ${y + 16}V${y + k - 16}" stroke="#E6DCD2" stroke-width="3" stroke-linecap="round"/>`;
         if (x.r) d += plat(x.r, x0 + 4 + t / 2, m, t);
-        d += texte(x.moment, xt, m - 31, 100, 14.5, { c, max: 1, g: 800 }) + texte(x.nom, xt, m + 12, x0 + l - xt - 10, seul ? 23 : 17.5, { max: seul ? 2 : 3, h: 1.08 });
+        d += texte(x.moment, xt, m - ((x.plus || []).length ? 35 : 31), 100, 14.5, { c, max: 1, g: 800 }) ;
+        const large = x0 + l - xt - 10, p = x.plus || [];
+        if (!p.length) d += texte(x.nom, xt, m + 12, large, seul ? 23 : 17.5, { max: seul ? 2 : 3, h: 1.08 });
+        else { d += texte(x.nom, xt, m - (p.length > 1 ? 9 : 3), large, seul ? 20 : 15.5, { max: seul ? 1 : 2, h: 1.05 }); p.forEach((t, z) => { d += texte(t, xt, m + (p.length > 1 ? 16 : 27) + z * 16, large, 13.5, { c: '#6A5560', max: 1 }); }); }
       });
     });
     d += pose(150, 966, .62, P.papa({ h: 420 }), -4) + pose(640, 974, .6, P.maman({ h: 420 }), 4) + pose(282, 1030, .52, P.garcon({ h: 400 }), -3) + pose(510, 1030, .52, P.fille({ h: 400 }), 3)
@@ -161,37 +165,39 @@ function marmite({c='#2446B8',c2='#17307F',visage=true,yeux='ouvert',w=1}={}){
   // ---------- Image, puis PDF ----------
   const LARGE = 1654, LONG = 2339; // A4 à 200 points par pouce
   let police = null;
-  const lirePolice = () => police ||= fetch('polices/bricolage-grotesque-latin-wght-normal.woff2').then(r => { if (!r.ok) throw new Error('police'); return r.blob(); }).then(b => new Promise((oui, non) => { const f = new FileReader(); f.onload = () => oui(f.result.replace(/^data:[^,]*/, 'data:font/woff2;base64')); f.onerror = non; f.readAsDataURL(b); })).catch(e => { police = null; throw e; });
-  async function peindre(s) {
-    // Un dessin SVG ne voit pas les polices de la page : la sienne voyage avec lui.
+  const lirePolice = () => police ||= fetch('polices/bricolage-grotesque-latin-wght-normal.woff2').then(r => { if (!r.ok) throw new Error('police'); return r.arrayBuffer(); }).catch(e => { police = null; throw e; });
+  const arbre = e => [e.tagName, Object.fromEntries([...e.attributes].map(a => [a.name, a.value])), e.children.length ? [...e.children].map(arbre) : e.tagName === 'tspan' ? e.textContent : []];
+  const auLoin = d => new Promise((oui, non) => { const w = new Worker('js/peintre.js'), fin = (f, x) => { w.terminate(); f(x); }; w.onmessage = e => e.data.r ? fin(oui, e.data.r) : fin(non, new Error(e.data.erreur)); w.onerror = e => fin(non, new Error(e.message || 'worker')); w.postMessage(d); });
+  // Une page par semaine donnée. Rend le PDF et les aperçus, larges de « largeur » pixels.
+  async function creer(semaines, largeur) {
     const [p] = await Promise.all([lirePolice(), document.fonts.load('700 20px Bricolage'), document.fonts.load('800 20px Bricolage')]);
-    const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${LARGE}" height="${LONG}" viewBox="0 0 ${W} ${H}"><style>@font-face{font-family:Bricolage;src:url(${p}) format("woff2");font-weight:200 800}</style>${dessiner(s)}</svg>`);
-    await i.decode();
-    const c = Object.assign(document.createElement('canvas'), { width: LARGE, height: LONG }); c.getContext('2d').drawImage(i, 0, 0, LARGE, LONG); return c;
+    const pages = semaines.map(s => arbre(new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" width="${LARGE}" height="${LONG}" viewBox="0 0 ${W} ${H}">${dessiner(s)}</svg>`, 'image/svg+xml').documentElement));
+    const demande = { pages, large: LARGE, long: LONG, apercu: Math.min(LARGE, Math.round(largeur * devicePixelRatio)), police: p };
+    let r; try { r = await auLoin(demande); } catch (e) { console.warn(e); r = await PEINTRE(demande); }
+    return { pdf: enPdf(r.map(x => new Uint8Array(x.jpeg))), images: r.map(x => x.petit) };
   }
-  async function enPdf(c) {
-    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); if (!b) throw new Error('image');
-    const image = new Uint8Array(await b.arrayBuffer()), code = new TextEncoder(), bouts = [], places = []; let n = 0;
+  function enPdf(images) {
+    const code = new TextEncoder(), bouts = [], places = []; let n = 0;
     const ecrire = d => { if (typeof d === 'string') d = code.encode(d); bouts.push(d); n += d.length; };
     const objet = (...d) => { places.push(n); ecrire(places.length + ' 0 obj\n'); d.forEach(ecrire); ecrire('\nendobj\n'); };
-    const pose = 'q 595 0 0 842 0 0 cm /I Do Q';
+    const pose = 'q 595 0 0 842 0 0 cm /I Do Q', total = 3 + 2 * images.length;
     ecrire('%PDF-1.4\n');
     objet('<</Type/Catalog/Pages 2 0 R>>');
-    objet('<</Type/Pages/Kids[3 0 R]/Count 1>>');
-    objet('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>');
-    objet(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${image.length}>>stream\n`, image, '\nendstream');
+    objet(`<</Type/Pages/Kids[${images.map((_, i) => 4 + 2 * i + ' 0 R').join(' ')}]/Count ${images.length}>>`);
     objet(`<</Length ${pose.length}>>stream\n${pose}\nendstream`);
+    images.forEach((x, i) => {
+      objet(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${5 + 2 * i} 0 R>>>>/Contents 3 0 R>>`);
+      objet(`<</Type/XObject/Subtype/Image/Width ${LARGE}/Height ${LONG}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${x.length}>>stream\n`, x, '\nendstream');
+    });
     const table = n;
-    ecrire(`xref\n0 6\n0000000000 65535 f \n${places.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer<</Size 6/Root 1 0 R>>\nstartxref\n${table}\n%%EOF`);
+    ecrire(`xref\n0 ${total + 1}\n0000000000 65535 f \n${places.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer<</Size ${total + 1}/Root 1 0 R>>\nstartxref\n${table}\n%%EOF`);
     return new Blob(bouts, { type: 'application/pdf' });
   }
 
   // Aperçu à l'écran en WebGL : le mode sombre de Samsung Internet grise tout le reste.
-  function apercu(image, largeur) {
-    const petit = Object.assign(document.createElement('canvas'), { width: Math.min(LARGE, Math.round(largeur * devicePixelRatio)) }); petit.height = Math.round(petit.width * LONG / LARGE);
-    const x = petit.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(image, 0, 0, petit.width, petit.height);
+  function apercu(petit) {
     const c = Object.assign(document.createElement('canvas'), { width: petit.width, height: petit.height }), g = c.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true });
-    if (!g) return petit;
+    if (!g) { c.getContext('2d').drawImage(petit, 0, 0); return c; }
     const p = g.createProgram(), nuance = (type, code) => { const s = g.createShader(type); g.shaderSource(s, code); g.compileShader(s); g.attachShader(p, s); };
     nuance(g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0.,1.);}');
     nuance(g.FRAGMENT_SHADER, 'precision highp float;varying vec2 v;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,v);}');
@@ -201,5 +207,5 @@ function marmite({c='#2446B8',c2='#17307F',visage=true,yeux='ouvert',w=1}={}){
     for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v);
     g.drawArrays(g.TRIANGLE_STRIP, 0, 4); return c;
   }
-  return { peindre, enPdf, apercu };
+  return { creer, apercu };
 })();

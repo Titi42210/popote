@@ -43,6 +43,7 @@ nav button[aria-current]{color:var(--bleu);background:var(--bleu-pale)}
 .plat{display:flex;align-items:center;gap:11px;min-width:0;border-radius:12px;background:var(--nappe);padding:6px 10px 6px 6px;width:100%}
 .vignette{width:62px;height:62px;flex:none}.vignette svg{display:block;width:100%}
 .txt{min-width:0;display:grid}.plat small{font-size:13px;color:var(--doux)}.plat b{font-weight:650;line-height:1.22}.plat i{font-style:normal;font-size:13px;color:var(--doux);margin-top:2px}
+.case{display:grid;gap:6px;align-content:start;min-width:0}.repas.un{grid-template-columns:1fr!important}.plat.plus{padding:4px 10px 4px 14px;min-height:44px}.plat.plus .vignette{width:38px;height:38px}.plat.plus b{font-size:15px}.plat.plus.libre{padding:5px 14px}.ajouts{display:flex;flex-wrap:wrap;gap:6px}.ajouts button{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;color:var(--bleu);font-weight:600;font-size:14px;border-radius:12px}.ajouts .ic{width:16px;height:16px}.modes{display:grid;gap:8px;margin:0 0 14px}.modes .segments{margin-top:0}.pour-qui{display:grid;gap:6px;margin:8px 0;font-weight:600}
 .plat.libre{padding:10px 14px;min-height:54px}
 .vide{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;border:1.5px dashed var(--trait);border-radius:12px;color:var(--doux);width:100%}.vide .ic{width:18px}
 .fidelite{display:flex;gap:10px;overflow-x:auto;margin:16px -16px 0;padding:2px 16px 4px;scrollbar-width:none}
