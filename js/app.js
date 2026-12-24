@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 12;
+  const VERSION = 13;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -125,7 +125,7 @@
     const js = jours(P()), a = aujourdhui(), n = js.reduce((s, j) => s + ['m', 's'].filter(m => repas(j, m)).length, 0);
     const l = liste(P());
     return `${entetePeriode()}${aLaUne()}
-    <div class="actions"><button class="bouton" data-act="composer">${icone('de')} ${n ? 'Compléter ma semaine' : 'Composer ma semaine'}</button><button class="bouton second pour-mobile" data-act="aller" data-v="courses">${icone('courses')} ${l.items.length - l.faits} article${l.items.length - l.faits > 1 ? 's' : ''}</button></div>
+    <div class="actions"><button class="bouton" data-act="composer">${icone('de')} ${n ? 'Compléter ma semaine' : 'Composer ma semaine'}</button><button class="bouton second pour-mobile" data-act="aller" data-v="courses">${icone('courses')} ${l.items.length - l.faits} article${l.items.length - l.faits > 1 ? 's' : ''}</button>${n ? `<button class="bouton second" data-act="affiche">${icone('partage')} Partager en PDF</button>` : ''}</div>
     <div class="duo"><div class="jours">${js.map(j => `<section class="jour${j === a ? ' actuel' : ''}${j < a ? ' passe' : ''}"><h2><span>${JOURS[date(j).getDay()].slice(0, 3)}.</span><b>${date(j).getDate()}</b></h2><div class="repas${!repas(j, 'm') && !repas(j, 's') ? ' libres' : ''}">${caseRepas(j, 'm')}${caseRepas(j, 's')}</div></section>`).join('')}</div>
     <aside class="pour-grand"><h2 class="titre2">Liste de courses</h2>${corpsListe(l)}</aside></div>`;
   }
@@ -354,6 +354,27 @@
     try { await MEMOIRE.connecter(f); localStorage.removeItem('popote-code'); invit = null; periode = null; fermer(); vue = 'foyer'; afficher(true); dire('C’est connecté. Vos menus sont partagés.'); }
     catch (x) { bouton.disabled = false; e.textContent = { adresse: 'Cette adresse n’est pas celle d’une base Firebase. Elle finit par firebasedatabase.app.', refus: 'La base refuse l’accès. Vérifie que les règles copiées sont bien publiées.' }[x.message] || 'La base ne répond pas. Vérifie l’adresse et ta connexion.'; }
   }
+  // ---------- Affiche des menus en PDF ----------
+  let affiche = null;
+  const partageable = () => { try { return !!affiche?.fichier && !!navigator.canShare?.({ files: [affiche.fichier] }); } catch { return false; } };
+  const panAffiche = () => `<h2>Menus en PDF</h2><div class="apercu" role="img" aria-label="Aperçu de l’affiche des menus">${affiche.fichier ? '' : 'Je dessine l’affiche…'}</div><div class="actions">${partageable() ? `<button class="bouton" data-act="envoyer-pdf">${icone('partage')} Envoyer</button>` : ''}<button class="bouton${partageable() ? ' second' : ''}" data-act="garder-pdf"${affiche.fichier ? '' : ' disabled'}>Enregistrer</button></div>`;
+  function semaineEcrite() {
+    const js = jours(P()), long = (j, plus) => date(j).toLocaleDateString('fr-FR', { weekday: 'long', ...plus }).replace(/\b1\b/, '1er'), a = js[0], b = js.at(-1), court = { day: 'numeric' }, entier = { day: 'numeric', month: 'long' };
+    const dates = a === b ? long(a, entier) : `du ${long(a, date(a).getMonth() === date(b).getMonth() ? court : entier)} au ${long(b, entier)}`, maj1 = t => t[0].toUpperCase() + t.slice(1);
+    return { dates: maj1(dates), jours: js.map(j => ({ nom: maj1(long(j)), num: String(date(j).getDate()), repas: ['m', 's'].flatMap(m => { const x = repas(j, m), r = x && parId[x.r]; return r || x?.t ? [{ moment: nomMoment[m], nom: r ? r.nom : x.t, r }] : []; }) })) };
+  }
+  async function creerAffiche() {
+    const moi = affiche = { nom: `menus-du-${date(P()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ /g, '-')}.pdf` }; ouvrirPanneau(panAffiche);
+    try {
+      const image = await AFFICHE.peindre(semaineEcrite()), pdf = await AFFICHE.enPdf(image);
+      if (affiche !== moi || panneau !== panAffiche) return;
+      moi.fichier = new File([pdf], moi.nom, { type: 'application/pdf' }); remplir();
+      const b = D.querySelector('.apercu'); b.replaceChildren(AFFICHE.apercu(image, b.clientWidth));
+    } catch (e) { console.warn(e); if (affiche === moi && panneau === panAffiche) { fermer(); dire('L’affiche n’a pas pu être créée. Réessaie.'); } }
+  }
+  const garderPdf = () => { const u = URL.createObjectURL(affiche.fichier), l = Object.assign(document.createElement('a'), { href: u, download: affiche.nom }); document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); dire('PDF enregistré dans tes téléchargements'); };
+  const envoyerPdf = async () => { try { await navigator.share({ files: [affiche.fichier], title: 'Menus de la semaine' }); } catch (e) { if (e.name !== 'AbortError') { console.warn(e); garderPdf(); } } };
+
   const envoyer = async (titre, texte) => { if (navigator.share) { try { await navigator.share({ title: titre, text: texte }); return; } catch (e) { if (e.name === 'AbortError') return; } } copier(texte); };
   const copier = async t => { try { await navigator.clipboard.writeText(t); dire('Copié'); } catch { dire('Copie impossible. Sélectionne le texte à la main.'); } };
 
@@ -387,6 +408,7 @@
     produit: d => { const x = E().plus?.[d.k]; produit = x ? { id: d.k, n: x.n, q: x.q || '', r: rayonActuel(x) } : { n: $('#ajout')?.value.trim() || '', q: '', r: '' }; if (!x && produit.n) Object.assign(produit, lireProduit(produit.n)); ouvrirPanneau(panProduit); },
     recette: d => { const x = E().recettes?.[d.id]; maRecette = x ? { ...x, id: d.id } : { n: '', g: 'plat', t: 30, p: reg().p, i: '', f: '', e: '' }; ouvrirPanneau(panRecette, true); D.scrollTop = 0; },
     'oter-recette': () => { if (!confirmer) { confirmer = true; D.querySelector('[data-act=oter-recette]').textContent = 'Touche encore pour supprimer'; setTimeout(() => { confirmer = false; const b = D.querySelector('[data-act=oter-recette]'); if (b) b.textContent = 'Supprimer cette recette'; }, 3500); return; } const id = maRecette.id; confirmer = false; fermer(); maj({ ['recettes/' + id]: null, ['fav/m_' + id]: null }); dire('Recette supprimée'); },
+    affiche: creerAffiche, 'envoyer-pdf': envoyerPdf, 'garder-pdf': garderPdf,
     partager: () => { const l = liste(P()).items.filter(x => !x.fait); if (!l.length) return dire('La liste est vide'); envoyer('Liste de courses', rayonsVus.filter(r => l.some(x => x.r === r)).map(r => RAYONS[r].toUpperCase() + '\n' + l.filter(x => x.r === r).map(x => '- ' + x.nom + (x.q ? ' : ' + x.q : '')).join('\n')).join('\n\n')); },
     'nouvelle-carte': () => { brouillon = { nom: '', num: '', coul: 0, commun: true }; ouvrirPanneau(panNouvelle); }, scan: scanner, lampe: (d, b) => lampe(b), 'stop-scan': () => { arretScan(); brouillon.scan = false; remplir(); }, couleur: d => { garde(); brouillon.coul = +d.v; remplir(); },
     'code-autre': () => { MEMOIRE.ecrire('popote-code', videoChoisie() ? '' : 'video'); remplir(); dire('Affichage du code changé'); },
