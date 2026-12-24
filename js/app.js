@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 14;
+  const VERSION = 15;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -37,6 +37,7 @@
   const repas = (j, m) => E().plan?.[j]?.[m];
   // Clés d'une journée : les deux repas, puis ce qui s'y ajoute en mode détaillé (deuxième plat, dessert) et le goûter.
   const nomMoment = { m: 'Midi', s: 'Soir', m2: 'Midi, deuxième plat', s2: 'Soir, deuxième plat', md: 'Midi, dessert', sd: 'Soir, dessert', g: 'Goûter' }, MOMENTS = Object.keys(nomMoment);
+  const FROID = 'Repas froid Popo';
   const quand = (j, m) => `${JOURS[date(j).getDay()]} ${nomMoment[m].toLowerCase()}`, sucre = m => m === 'g' || m[1] === 'd';
   const detaille = () => MEMOIRE.lire('popote-detail', false); let gouters = false;
 
@@ -99,7 +100,7 @@
   const puces = (choisis, act, noms = ENVIES) => Object.keys(noms).map(e => `<button class="puce" data-act="${act}" data-v="${e}" aria-pressed="${choisis.has(e)}">${noms[e]}</button>`).join('');
   const nappe = r => 'image nappe' + r.ordre % 4;
   // Un plat représentatif pour illustrer chaque catégorie.
-  const VITRINE = { poulet: 'poulet-roti', pizza: 'pizza-reine', quiche: 'quiche-tomate-mozza', feuillete: 'feuillete-jambon-fromage', pates: 'bolognaise', raclette: 'raclette-gratin', pdt: 'saucisson-sarasson', nouilles: 'nouilles-crevette', saumon: 'saumon-laque', poisson: 'lieu-lentilles', boeuf: 'boeuf-bourguignon', couscous: 'couscous-legumes', tajine: 'tajine-poulet-abricots', burger: 'burger-maison', soupe: 'soupe-potimarron', salade: 'salade-grecque', gratin: 'lasagnes', oeuf: 'shakshuka', dessert: 'gaufres', base: 'pate-pizza' };
+  const VITRINE = { poulet: 'poulet-roti', pizza: 'pizza-reine', quiche: 'quiche-tomate-mozza', feuillete: 'feuillete-jambon-fromage', pates: 'bolognaise', raclette: 'raclette-gratin', pdt: 'saucisson-sarasson', nouilles: 'nouilles-crevette', saumon: 'saumon-laque', poisson: 'lieu-lentilles', boeuf: 'boeuf-bourguignon', couscous: 'couscous-legumes', tajine: 'tajine-poulet-abricots', burger: 'burger-maison', soupe: 'soupe-potimarron', salade: 'salade-grecque', froid: 'froid-popo', gratin: 'lasagnes', oeuf: 'shakshuka', dessert: 'gaufres', base: 'pate-pizza' };
   const tuiles = () => `<div class="tuiles">${Object.keys(TYPES).filter(t => t !== 'perso' || filtre.type === t || RECETTES.some(TYPES.perso[1])).map(t => `<button data-act="type" data-v="${t}" aria-pressed="${filtre.type === t}"><span>${dessinPlat(parId[VITRINE[t]] || RECETTES.find(TYPES[t][1]) || RECETTES[0])}</span>${TYPES[t][0]}</button>`).join('')}</div>`;
   const pas = (v, act, plus = '') => `<div class="pas" ${plus}><button data-act="${act}" data-d="-1" aria-label="Moins">${icone('moins')}</button><b>${v}</b><button data-act="${act}" data-d="1" aria-label="Plus">${icone('plus')}</button></div>`;
   const etatSynchro = () => ({ seul: ['', 'Sur ce téléphone seulement'], ok: ['ok', MEMOIRE.attente ? 'Envoi en cours…' : 'À jour avec le foyer'], attente: ['', 'Connexion au foyer…'], horsligne: ['non', 'Hors ligne, tout sera envoyé au retour du réseau'], refus: ['non', 'Accès au foyer refusé, vérifie les règles Firebase'] }[MEMOIRE.statut]);
@@ -180,7 +181,7 @@
   }
   const resultats = () => { if (fetes) return resultatsFetes(); const t = trouver(); return `<p class="compte">${t.length} recette${t.length > 1 ? 's' : ''}</p>${t.length ? `<div class="grille">${t.slice(0, nbVues).map(carteRecette).join('')}</div>${t.length > nbVues ? '<div id="suite"></div>' : ''}` : `<div class="rien"><p>Aucune recette ne réunit tous ces critères.</p><button class="bouton second" data-act="tout-voir">Effacer les filtres</button></div>`}`; };
   function vueRecettes() {
-    return `${choix ? `<div class="choisir"><p>Pour <b>${quand(choix.j, choix.m)}</b></p>${choix.m[1] === '2' ? `<label class="pour-qui">Pour qui ? (facultatif)<input id="pour-qui" maxlength="30" autocomplete="off" value="${h(choix.p)}" list="qui"></label><datalist id="qui">${[...new Set(Object.values(E().plan || {}).flatMap(j => [j?.m2?.p, j?.s2?.p]).filter(Boolean))].map(p => `<option value="${h(p)}">`).join('')}</datalist>` : ''}<div>${(choix.m === 'g' ? ['Fruit', 'Tartines', 'Yaourt', 'Biscuits', 'Pain et chocolat'] : sucre(choix.m) ? ['Fruit', 'Yaourt', 'Fromage', 'Compote', 'Glace'] : ['Restes', 'Restaurant', 'Invités ailleurs', 'Cantine']).map(t => `<button class="puce" data-act="libre" data-v="${t}">${t}</button>`).join('')}${repas(choix.j, choix.m) ? '<button class="puce" data-act="libre" data-v="">Laisser vide</button>' : ''}<button class="puce" data-act="annuler">Annuler</button></div><form class="ajouter" data-form="libre"><label class="cache" for="autre-repas">Autre repas</label><input id="autre-repas" name="n" placeholder="Ou écris ton repas…" autocomplete="off" maxlength="60"><button class="bouton">OK</button></form></div>` : `<header class="tete avec"><h1>Recettes</h1><button class="bouton" data-act="recette">${icone('plus')} Créer une recette</button></header>`}
+    return `${choix ? `<div class="choisir"><p>Pour <b>${quand(choix.j, choix.m)}</b></p>${choix.m[1] === '2' ? `<label class="pour-qui">Pour qui ? (facultatif)<input id="pour-qui" maxlength="30" autocomplete="off" value="${h(choix.p)}" list="qui"></label><datalist id="qui">${[...new Set(Object.values(E().plan || {}).flatMap(j => [j?.m2?.p, j?.s2?.p]).filter(Boolean))].map(p => `<option value="${h(p)}">`).join('')}</datalist>` : ''}<div>${(choix.m === 'g' ? ['Fruit', 'Tartines', 'Yaourt', 'Biscuits', 'Pain et chocolat'] : sucre(choix.m) ? ['Fruit', 'Yaourt', 'Fromage', 'Compote', 'Glace'] : ['Restes', 'Restaurant', 'Invités ailleurs', 'Cantine', FROID]).map(t => `<button class="puce" data-act="libre" data-v="${t}">${t}</button>`).join('')}${repas(choix.j, choix.m) ? '<button class="puce" data-act="libre" data-v="">Laisser vide</button>' : ''}<button class="puce" data-act="annuler">Annuler</button></div><form class="ajouter" data-form="libre"><label class="cache" for="autre-repas">Autre repas</label><input id="autre-repas" name="n" placeholder="Ou écris ton repas…" autocomplete="off" maxlength="60"><button class="bouton">OK</button></form></div>` : `<header class="tete avec"><h1>Recettes</h1><button class="bouton" data-act="recette">${icone('plus')} Créer une recette</button></header>`}
     <div class="segments onglets">${[['', 'Tous les jours'], ['1', 'Fêtes']].map(([v, t]) => `<button data-act="onglet" data-v="${v}" aria-pressed="${fetes === !!v}">${t}</button>`).join('')}</div>
     <div class="recherche">${icone('loupe')}<label class="cache" for="q">Chercher</label><input id="q" type="search" placeholder="Un plat, un ingrédient…" value="${h(filtre.q)}" autocomplete="off"></div>
     ${fetes ? `<div class="puces"><button class="puce" data-act="occasion" data-v="" aria-pressed="${!occasion}">Toutes les fêtes</button>${puces(new Set([occasion]), 'occasion', FETES)}</div>` : `${tuiles()}
@@ -409,7 +410,7 @@
     fermer, cocher: d => cocher(d.t, d.k), 'oter-plus': d => maj({ ['plus/' + d.k]: null }),
     choisir: d => {
       // Pour un dessert ou un goûter, la recherche s'ouvre sur les desserts ; elle revient à tout pour un repas.
-      if (sucre(d.m)) { fetes = false; filtre = { q: '', type: 'dessert', cuisine: '', envies: new Set(), saison: true, fav: false }; } else if (filtre.type === 'dessert') filtre.type = '';
+      if (sucre(d.m)) { fetes = false; filtre = { q: '', type: 'dessert', cuisine: '', envies: new Set(), saison: true, fav: false }; } else if (repas(d.j, d.m)?.t === FROID) { fetes = false; filtre = { q: '', type: 'froid', cuisine: '', envies: new Set(), saison: true, fav: false }; } else if (['dessert', 'froid'].includes(filtre.type)) filtre.type = '';
       choix = { j: d.j, m: d.m, p: repas(d.j, d.m)?.p || '' }; if (D.open) fermer(); vue = 'recettes'; nbVues = 24; afficher(true);
     },
     mode: d => { MEMOIRE.ecrire('popote-detail', !!d.v); gouters = false; afficher(); }, gouters: d => { gouters = !!d.v; afficher(); },
