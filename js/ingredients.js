@@ -341,4 +341,21 @@ praline|Praliné amande|Praliné amande|g|E|1|
 crepedentelle|Crêpes dentelle|Crêpes dentelle|g|G|1|
 vanille|Gousse de vanille|Gousses de vanille||E|3|
 romarin|Romarin|Romarin|brin|L|0|
+taboulepret|Taboulé tout prêt|Taboulé tout prêt|g|C|1|
+saladetraiteur|Salade toute prête Pierre Martinet|Salade toute prête Pierre Martinet|g|C|1|
+piemontaise|Salade piémontaise toute prête|Salade piémontaise toute prête|g|C|1|
+carotterapee|Carottes râpées toutes prêtes|Carottes râpées toutes prêtes|g|C|1|v
+celeriremoulade|Céleri rémoulade tout prêt|Céleri rémoulade tout prêt|g|C|1|v
+macedoine|Macédoine de légumes|Macédoine de légumes|boîte|E|265|v
+terrinedepoisson|Terrine de poisson|Terrine de poisson|tranche|P|60|P
+rillettesthon|Rillettes de thon|Rillettes de thon|g|P|1|P
+surimi|Surimi|Surimi|g|P|1|P
+cervelas|Cervelas|Cervelas||B|100|C
+jambonpoulet|Jambon de poulet|Jambon de poulet|tranche|B|40|V
+rosbiffroid|Rosbif cuit en tranches|Rosbif cuit en tranches|tranche|B|40|R
+patecroute|Pâté en croûte|Pâté en croûte|tranche|B|60|C
+emmentalbloc|Emmental en morceaux|Emmental en morceaux|g|C|1|
+aspergebocal|Petites asperges vertes en bocal|Petites asperges vertes en bocal|g|E|1|v
+houmous|Houmous|Houmous|g|C|1|
+tzatziki|Tzatziki|Tzatziki|g|C|1|
 `;
