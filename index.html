@@ -27,27 +27,10 @@ appliquerTheme();
 </script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="ouverture.css">
-<link rel="preload" href="polices/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 <div id="ouverture" aria-hidden="true"></div>
-<script>
-// Un des quatre dessins au hasard, jamais deux fois de suite le même. L'appli se prépare dessous pendant ce temps.
-(() => {
-  const o = document.getElementById('ouverture'), DESSINS = [['cuisine', '#FFC93C'], ['plage', '#FFB45E'], ['manga', '#FFFFFF'], ['deux', '#FFC93C']];
-  // Pas de dessin quand l'appli se recharge toute seule après une mise à jour.
-  if (performance.getEntriesByType('navigation')[0]?.type === 'reload') return o.remove();
-  let avant; try { avant = localStorage.getItem('popote-ouverture'); } catch { }
-  const choix = DESSINS.filter(d => d[0] !== avant), [nom, fond] = choix[Math.floor(Math.random() * choix.length)];
-  try { localStorage.setItem('popote-ouverture', nom); } catch { }
-  o.style.background = fond;
-  const partir = () => { o.classList.add('part'); setTimeout(() => o.remove(), 300); };
-  o.addEventListener('click', partir);
-  // Réseau trop lent : on n'attend pas le dessin plus de 1,5 seconde.
-  let limite = setTimeout(partir, 1500);
-  fetch(`ouverture/${nom}.svg`).then(r => { if (!r.ok) throw r.status; return r.text(); }).then(t => { if (!o.isConnected || o.classList.contains('part')) return; clearTimeout(limite); o.innerHTML = t; limite = setTimeout(partir, 1700); }).catch(partir);
-})();
-</script>
+<script src="js/ouverture.js"></script>
 <nav aria-label="Navigation"><strong>Popote</strong><button data-act="aller" data-v="semaine">Semaine</button><button data-act="aller" data-v="recettes">Recettes</button><button data-act="aller" data-v="courses">Courses</button><button data-act="aller" data-v="foyer">Foyer</button><p id="etat" role="status"></p></nav>
 <main id="vue"></main>
 <dialog id="panneau"></dialog>

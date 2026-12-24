@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 11;
+  const VERSION = 12;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -435,7 +435,7 @@
   // Une appli installée peut rester des jours en mémoire : à chaque retour à l'écran, on cherche une nouvelle version.
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     const avant = !!navigator.serviceWorker.controller; let aJour = false;
-    const recharger = () => { if (aJour && !D.open && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) location.reload(); };
+    const recharger = () => { if (document.getElementById('ouverture')) return setTimeout(recharger, 400); if (aJour && !D.open && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) location.reload(); };
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { const voir = () => { if (!document.hidden) { recharger(); r.update().catch(() => { }); } }; voir(); document.addEventListener('visibilitychange', voir); setInterval(voir, 18e5); }).catch(e => console.warn(e));
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (avant) { aJour = true; recharger(); } }); D.addEventListener('close', () => setTimeout(recharger, 300));
   }
