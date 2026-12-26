@@ -39,7 +39,7 @@
     const t = recettes.map(r => {
       const f = fiche(r); let n = 0, note = 0;
       p.forEach(x => { let a = 0; for (const [v, k] of x) { if (f.nom.has(v)) a = Math.max(a, k * 3); else if (f.tout.has(v)) a = Math.max(a, k); } if (a) { n++; note += a; } });
-      mieux = Math.max(mieux, n); return { r, n, note };
+      mieux = Math.max(mieux, n); return { r, n, note: note - f.nom.size * .1 }; // à égalité, le nom le plus court d'abord
     });
     return mieux ? t.filter(x => x.n === mieux).sort((a, b) => b.note - a.note || a.r.ordre - b.r.ordre).map(x => x.r) : [];
   }
