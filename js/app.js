@@ -32,7 +32,7 @@
   let vue = 'semaine', periode = null, choix = null, nbVues = 24, rechercheProduit = '';
   // Onglet « Fêtes » des recettes : occasion choisie et rubriques dépliées.
   let fetes = false, occasion = ''; const deplie = new Set();
-  let filtre = { q: '', type: '', cuisine: '', envies: new Set(), saison: true, fav: false };
+  let filtre = { q: '', type: '', cuisine: '', envies: new Set(), saison: false, fav: false };
   const P = () => periode || debutDe(aujourdhui());
   const repas = (j, m) => E().plan?.[j]?.[m];
   // Clés d'une journée : les deux repas, puis ce qui s'y ajoute en mode détaillé (deuxième plat, dessert) et le goûter.
@@ -100,7 +100,7 @@
   const puces = (choisis, act, noms = ENVIES) => Object.keys(noms).map(e => `<button class="puce" data-act="${act}" data-v="${e}" aria-pressed="${choisis.has(e)}">${noms[e]}</button>`).join('');
   const nappe = r => 'image nappe' + r.ordre % 4;
   // Un plat représentatif pour illustrer chaque catégorie.
-  const VITRINE = { poulet: 'poulet-roti', pizza: 'pizza-reine', quiche: 'quiche-tomate-mozza', feuillete: 'feuillete-jambon-fromage', pates: 'bolognaise', raclette: 'raclette-gratin', pdt: 'saucisson-sarasson', nouilles: 'nouilles-crevette', solo: 'gnocchis-knackis', saumon: 'saumon-laque', poisson: 'lieu-lentilles', boeuf: 'boeuf-bourguignon', couscous: 'couscous-legumes', tajine: 'tajine-poulet-abricots', burger: 'burger-maison', soupe: 'soupe-potimarron', salade: 'salade-grecque', froid: 'froid-popo', gratin: 'lasagnes', oeuf: 'shakshuka', dessert: 'gaufres', base: 'pate-pizza' };
+  const VITRINE = { poulet: 'poulet-roti', pizza: 'pizza-reine', quiche: 'quiche-tomate-mozza', feuillete: 'feuillete-jambon-fromage', pates: 'bolognaise', raclette: 'raclette-gratin', pdt: 'saucisson-sarasson', nouilles: 'nouilles-crevette', solo: 'gnocchis-knackis', instant: 'instant-poulet', saumon: 'saumon-laque', poisson: 'lieu-lentilles', boeuf: 'boeuf-bourguignon', couscous: 'couscous-legumes', tajine: 'tajine-poulet-abricots', burger: 'burger-maison', soupe: 'soupe-potimarron', salade: 'salade-grecque', froid: 'froid-popo', gratin: 'lasagnes', oeuf: 'shakshuka', dessert: 'gaufres', base: 'pate-pizza' };
   const tuiles = () => `<div class="tuiles">${Object.keys(TYPES).filter(t => t !== 'perso' || filtre.type === t || RECETTES.some(TYPES.perso[1])).map(t => `<button data-act="type" data-v="${t}" aria-pressed="${filtre.type === t}"><span>${dessinPlat(parId[VITRINE[t]] || RECETTES.find(TYPES[t][1]) || RECETTES[0])}</span>${TYPES[t][0]}</button>`).join('')}</div>`;
   const pas = (v, act, plus = '') => `<div class="pas" ${plus}><button data-act="${act}" data-d="-1" aria-label="Moins">${icone('moins')}</button><b>${v}</b><button data-act="${act}" data-d="1" aria-label="Plus">${icone('plus')}</button></div>`;
   const etatSynchro = () => ({ seul: ['', 'Sur ce téléphone seulement'], ok: ['ok', MEMOIRE.attente ? 'Envoi en cours…' : 'À jour avec le foyer'], attente: ['', 'Connexion au foyer…'], horsligne: ['non', 'Hors ligne, tout sera envoyé au retour du réseau'], refus: ['non', 'Accès au foyer refusé, vérifie les règles Firebase'] }[MEMOIRE.statut]);
@@ -184,25 +184,35 @@
     <div class="actions"><button class="bouton second" data-act="produit">${icone('plus')} Quantité et rayon</button><button class="bouton second" data-act="recurrents">${icone('boucle')} Produits récurrents</button><button class="bouton second" data-act="partager">${icone('partage')} Envoyer</button></div>
     ${corpsListe(l)}`;
   }
+  // Avec une recherche, on montre aussi ce qui répond en dehors des filtres choisis : un filtre oublié ne cache plus un plat.
   function trouver() {
-    // Quand on cherche un plat précis, on le montre même hors saison.
     const q = filtre.q.trim(), s = saisonDe(choix?.j || P());
-    const t = RECETTES.filter(r => autorisee(r) && (!r.plats || q) && (!filtre.cuisine || r.envies.has(filtre.cuisine)) && (!filtre.type || TYPES[filtre.type][1](r)) && (!filtre.saison || q || deSaison(r, s)) && (!filtre.fav || E().fav?.[r.id]) && [...filtre.envies].every(e => r.envies.has(e)));
-    return q ? RECHERCHE.chercher(q, t) : t.sort((a, b) => (b.saison !== '*') - (a.saison !== '*') || a.ordre - b.ordre);
+    const garde = r => (!filtre.cuisine || r.envies.has(filtre.cuisine)) && (!filtre.type || TYPES[filtre.type][1](r)) && (!filtre.fav || E().fav?.[r.id]) && [...filtre.envies].every(e => r.envies.has(e));
+    // Les plats du moment d'abord, ceux d'une autre saison à la fin. Les nouilles instantanées gardent l'ordre des saveurs.
+    const rang = r => filtre.type === 'instant' ? r.saveur : r.saison === '*' ? 1 : deSaison(r, s) ? 0 : 2;
+    if (q) { const t = RECHERCHE.chercher(q, RECETTES.filter(autorisee)); return { dans: t.filter(garde), autres: t.filter(r => !garde(r)) }; }
+    return { dans: RECETTES.filter(r => autorisee(r) && !r.plats && garde(r) && (!filtre.saison || deSaison(r, s))).sort((a, b) => rang(a) - rang(b) || a.ordre - b.ordre), autres: [] };
   }
   const carteRecette = r => `<article class="recette"><button class="ouvre" data-act="ouvrir" data-id="${r.id}"><span class="${nappe(r)}">${dessinPlat(r)}</span><b>${h(r.nom)}</b><i>${duree(r.temps)}${r.envies.has('veggie') ? ' · végétarien' : ''}</i></button><button class="fav" data-act="fav" data-id="${r.id}" aria-pressed="${!!E().fav?.[r.id]}" aria-label="Favori : ${h(r.nom)}">${icone('coeur')}</button></article>`;
   const carteMenu = r => `<button class="menu-fete" data-act="ouvrir" data-id="${r.id}"><span class="${nappe(r)}">${r.plats.filter(p => p.service !== 'g').slice(-3).map(dessinPlat).join('')}</span><b>${h(r.nom)}</b><i>${r.plats.map(p => h(p.nom)).join(', ')}</i></button>`;
   const APERCU = 6;
   function resultatsFetes() {
-    const t = RECHERCHE.chercher(filtre.q, RECETTES.filter(r => r.quand && autorisee(r) && (!occasion || r.quand.includes(occasion))));
-    if (!t.length) return '<div class="rien"><p>Rien ne correspond pour cette fête.</p><button class="bouton second" data-act="tout-fetes">Voir toutes les fêtes</button></div>';
+    const q = filtre.q.trim(), tous = RECHERCHE.chercher(q, RECETTES.filter(r => autorisee(r) && (q || r.quand))), t = tous.filter(r => r.quand && (!occasion || r.quand.includes(occasion))), autres = q ? tous.filter(r => !t.includes(r)).slice(0, nbVues) : [];
+    const suite = autres.length ? `<h2 class="ailleurs">Dans toutes les recettes</h2><div class="grille">${autres.map(carteRecette).join('')}</div>` : '';
+    if (!t.length) return suite ? '<p class="compte">Rien dans les fêtes</p>' + suite : '<div class="rien"><p>Rien ne correspond pour cette fête.</p><button class="bouton second" data-act="tout-fetes">Voir toutes les fêtes</button></div>';
     return Object.keys(SERVICES).map(s => {
       const x = t.filter(r => r.service === s); if (!x.length) return '';
       const tout = deplie.has(s) || x.length <= APERCU + 2;
       return `<section class="service"><h2>${SERVICES[s]} <span>${x.length}</span></h2><div class="${s === 'menu' ? 'menus' : 'grille'}">${(tout ? x : x.slice(0, APERCU)).map(s === 'menu' ? carteMenu : carteRecette).join('')}</div>${tout ? '' : `<button class="bouton second" data-act="deplier" data-v="${s}">Voir les ${x.length}</button>`}</section>`;
-    }).join('');
+    }).join('') + suite;
   }
-  const resultats = () => { if (fetes) return resultatsFetes(); const t = trouver(); return `<p class="compte">${t.length} recette${t.length > 1 ? 's' : ''}</p>${t.length ? `<div class="grille">${t.slice(0, nbVues).map(carteRecette).join('')}</div>${t.length > nbVues ? '<div id="suite"></div>' : ''}` : `<div class="rien"><p>Aucune recette ne réunit tous ces critères.</p><button class="bouton second" data-act="tout-voir">Effacer les filtres</button></div>`}`; };
+  const combien = n => `${n} recette${n > 1 ? 's' : ''}`;
+  function resultats() {
+    if (fetes) return resultatsFetes();
+    const { dans, autres } = trouver(), grille = t => t.length ? `<div class="grille">${t.map(carteRecette).join('')}</div>` : '', vus = dans.slice(0, nbVues), plus = autres.slice(0, nbVues - vus.length);
+    if (!dans.length && !autres.length) return `<p class="compte">0 recette</p><div class="rien"><p>${filtre.q.trim() ? 'Aucune recette ne ressemble à ça. Essaie avec un seul mot.' : 'Aucune recette ne réunit tous ces critères.'}</p><button class="bouton second" data-act="tout-voir">Tout effacer</button></div>`;
+    return `<p class="compte">${dans.length ? combien(dans.length) : 'Rien avec les filtres choisis'}</p>${grille(vus)}${plus.length ? `<h2 class="ailleurs">Dans toutes les recettes <span>${autres.length}</span></h2>${grille(plus)}` : ''}${dans.length + autres.length > nbVues ? '<div id="suite"></div>' : ''}`;
+  }
   function vueRecettes() {
     return `${choix ? `<div class="choisir"><p>Pour <b>${quand(choix.j, choix.m)}</b></p>${repas(choix.j, choix.m) ? `<button class="bouton supprimer" data-act="libre" data-v="">${icone('croix')} Supprimer ${{ d: 'ce dessert', g: 'ce goûter', 2: 'ce plat' }[choix.m.at(-1)] || 'ce repas'}</button>` : ''}${choix.m[1] === '2' ? `<label class="pour-qui">Pour qui ? (facultatif)<input id="pour-qui" maxlength="30" autocomplete="off" value="${h(choix.p)}" list="qui"></label><datalist id="qui">${[...new Set(Object.values(E().plan || {}).flatMap(j => [j?.m2?.p, j?.s2?.p]).filter(Boolean))].map(p => `<option value="${h(p)}">`).join('')}</datalist>` : ''}<div>${RAPIDES(choix.m).map(t => `<button class="puce" data-act="libre" data-v="${t}">${t}</button>`).join('')}<button class="puce" data-act="annuler">Annuler</button></div><form class="ajouter" data-form="libre"><label class="cache" for="autre-repas">Autre repas</label><input id="autre-repas" name="n" placeholder="${sucre(choix.m) ? 'Ou écris-le ici…' : 'Ex. : steak haché frites'}" autocomplete="off" maxlength="60" value="${h(ecrit?.t || '')}"><button class="bouton">OK</button></form><div id="lecture" aria-live="polite">${lecture()}</div></div>` : `<header class="tete avec"><h1>Recettes</h1><button class="bouton" data-act="recette">${icone('plus')} Créer une recette</button></header>`}
     <div class="segments onglets">${[['', 'Tous les jours'], ['1', 'Fêtes']].map(([v, t]) => `<button data-act="onglet" data-v="${v}" aria-pressed="${fetes === !!v}">${t}</button>`).join('')}</div>
@@ -491,7 +501,7 @@
     fermer, cocher: d => cocher(d.t, d.k), 'oter-plus': d => maj({ ['plus/' + d.k]: null }),
     choisir: d => {
       // Pour un dessert ou un goûter, la recherche s'ouvre sur les desserts ; elle revient à tout pour un repas.
-      if (sucre(d.m)) { fetes = false; filtre = { q: '', type: 'dessert', cuisine: '', envies: new Set(), saison: true, fav: false }; } else if (repas(d.j, d.m)?.t === FROID) { fetes = false; filtre = { q: '', type: 'froid', cuisine: '', envies: new Set(), saison: true, fav: false }; } else if (['dessert', 'froid'].includes(filtre.type)) filtre.type = '';
+      if (sucre(d.m)) { fetes = false; filtre = { q: '', type: 'dessert', cuisine: '', envies: new Set(), saison: false, fav: false }; } else if (repas(d.j, d.m)?.t === FROID) { fetes = false; filtre = { q: '', type: 'froid', cuisine: '', envies: new Set(), saison: false, fav: false }; } else if (['dessert', 'froid'].includes(filtre.type)) filtre.type = '';
       choix = { j: d.j, m: d.m, p: repas(d.j, d.m)?.p || '' }; ecrire(d.j, d.m); if (D.open) fermer(); vue = 'recettes'; nbVues = 24; afficher(true);
     },
     mode: d => { MEMOIRE.ecrire('popote-detail', !!d.v); gouters = false; afficher(); }, gouters: d => { gouters = !!d.v; afficher(); },

@@ -117,3 +117,4 @@ main{max-width:820px;padding:26px 32px 60px}body[data-vue=semaine] main,body[dat
 .idees{list-style:none;margin:12px 0 0;padding:0}.idees li{display:flex;align-items:center;border-top:1px solid var(--trait)}.idees li:first-child{border-top:0}
 .idees li>button:first-child{flex:1;min-width:0;min-height:56px;display:flex;align-items:center;gap:12px;padding:10px 0;text-align:left}.idees .txt{flex:1;min-width:0;overflow-wrap:anywhere}.idees b{font-weight:600;font-size:16px}.idees small{display:block;margin-top:2px;color:var(--doux);font-size:14px}.idees .petit{flex:none}
 .choisir .supprimer{width:100%;margin-top:10px;background:var(--carte);color:var(--rouge);border:1.5px solid var(--rouge)}
+.ailleurs{font-size:19px;margin:22px 0 12px}.ailleurs span{color:var(--doux);font-weight:400}
