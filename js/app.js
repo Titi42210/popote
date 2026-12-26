@@ -3,13 +3,13 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 21;
+  const VERSION = 22;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
   const COULEURS = ['#2446B8', '#0F7B5F', '#D8412F', '#7A3B66', '#D9820F', '#2C2B33'];
   const icone = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${{
-    semaine: 'M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4', recettes: 'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4zM5 16a4 4 0 0 1 4-4h10', courses: 'M3 4h2.5l2.3 11h9.7l2-8H6.4M9 19.5h.01M16.5 19.5h.01', foyer: 'M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z',
+    semaine: 'M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4', recettes: 'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4zM5 16a4 4 0 0 1 4-4h10', courses: 'M3 4h2.5l2.3 11h9.7l2-8H6.4M9 19.5h.01M16.5 19.5h.01', mots: 'M4 5h16v11h-8.5L7 20v-4H4zM8 10.500h8', foyer: 'M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z',
     plus: 'M12 5v14M5 12h14', moins: 'M5 12h14', croix: 'M6 6l12 12M18 6L6 18', gauche: 'M14.5 5l-7 7 7 7', droite: 'M9.5 5l7 7-7 7', de: 'M4 7h3c5 0 5 10 10 10h3M4 17h3c1.700 0 2.800-1.200 3.700-2.700M13.300 9.700C14.200 8.200 15.300 7 17 7h3M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500',
     coeur: 'M12 20s-7.500-4.700-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.300 12 20 12 20z', crayon: 'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500', carte: 'M3 6h18v12H3zM7 9.500v5M10 9.500v5M12.500 9.500v5M16 9.500v5', partage: 'M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8', coche: 'M5 12.500l4.500 4.500L19 7.500', boucle: 'M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2M19 5v4h-4M5 19v-4h4', loupe: 'M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.500 15.500L20 20'
   }[n]}"/></svg>`;
@@ -184,6 +184,37 @@
     <div class="actions"><button class="bouton second" data-act="produit">${icone('plus')} Quantité et rayon</button><button class="bouton second" data-act="recurrents">${icone('boucle')} Produits récurrents</button><button class="bouton second" data-act="partager">${icone('partage')} Envoyer</button></div>
     ${corpsListe(l)}`;
   }
+  // ---------- Petits mots entre les téléphones du foyer ----------
+  // mots/<id> : t (texte), d (envoi), de (téléphone), vu (lecture). Un mot reçu s'ouvre par-dessus l'écran jusqu'à « Vu ».
+  const MOI = MEMOIRE.lire('popote-moi', null) || neuf(); MEMOIRE.ecrire('popote-moi', MOI);
+  const M = $('#mot'), sonnes = new Set(), JOUR = 864e5;
+  const mots = () => Object.entries(E().mots || {}).filter(([, x]) => x?.t && x.d > Date.now() - 7 * JOUR).sort(([, a], [, b]) => a.d - b.d);
+  const heure = d => new Date(d).toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit' }).replace(':', ' h ');
+  const instantMot = d => new Date(d).toDateString() === new Date().toDateString() ? 'à ' + heure(d) : new Date(d).toLocaleDateString('fr-FR', { weekday: 'long' }) + ' à ' + heure(d);
+  const DEBUT = /^(?:[\s,;:.!…]+|(?:attention|oups|mince|merde|zut|ah|au fait|stp|et|aussi|surtout|tu peux|peux-tu|n['’]?oublies? pas|oublies? pas|penses? (?:à|aux?)|prends?|prendre|achète|acheter|ramène|ramener|rajoute|ajoute|il (?:me |nous )?(?:manque|faut)|j['’]ai oublié(?: de noter)?|(?:on n['’]a|on a|il n['’]y a|il y a|y a) plus|de la|du|des|de|le|la|les|une?)(?![\wà-ÿ'’-])|[ld]['’])/i;
+  // Ce que le mot demande d'acheter : « Attention, oublie pas le lait et des œufs » donne Lait et Œufs.
+  function aAcheter(t) {
+    const xs = t.split(/,| et |\n|\+/i).map(x => { let a; x = x.trim(); do { a = x; x = x.replace(DEBUT, '').trim(); } while (x !== a); return x.replace(/\s*(?:stp|s['’]il te pla[iî]t|merci)?[\s.!…]*$/i, ''); }).filter(Boolean);
+    const clair = x => x.length <= 30 && x.split(/\s+/).length <= 5 && !/\?|^(?:ça|cela|ok|oui|non|merci|bisous?|je|j['’]|tu|t['’]|on|il|elle|c['’]|ne|n['’]|appelle|rentre|reviens|fais|quand|où)(?![\wà-ÿ])|^[jtcn]['’]/i.test(x);
+    return xs.length && xs.length <= 6 && xs.every(clair) ? xs.map(x => x[0].toUpperCase() + x.slice(1)) : [];
+  }
+  function vueMots() {
+    const l = mots().reverse();
+    if (!MEMOIRE.foyer) return '<h1>Petits mots</h1><div class="rien"><p>Pour vous écrire, reliez d’abord vos deux téléphones.</p><button class="bouton" data-act="aller" data-v="foyer">Ouvrir Foyer</button></div>';
+    return `<h1>Petits mots</h1><p class="aide-mots">Ton mot s’affiche sur l’autre téléphone dès que Popote y est ouvert.</p>
+    <form data-form="mot"><label class="cache" for="texte-mot">Ton mot</label><textarea id="texte-mot" name="t" rows="2" maxlength="300" placeholder="Attention, oublie pas le lait" required></textarea><button class="bouton">Envoyer</button></form>
+    ${l.length ? `<ul class="mots">${l.map(([, x]) => `<li class="${x.de === MOI ? 'moi' : ''}"><p>${h(x.t)}</p><small>${x.de === MOI ? `Envoyé ${instantMot(x.d)} · ${x.vu ? `<b>Vu ${instantMot(x.vu)}</b>` : MEMOIRE.attente ? 'Partira au retour du réseau' : 'Pas encore vu'}` : `Reçu ${instantMot(x.d)}`}</small></li>`).join('')}</ul><div class="actions"><button class="bouton second" data-act="vider-mots">Vider les mots</button></div>` : '<div class="rien"><p>Aucun mot pour le moment.</p></div>'}`;
+  }
+  function montrerMots() {
+    const l = MEMOIRE.foyer ? mots().filter(([, x]) => x.de !== MOI && !x.vu) : [];
+    if (!l.length) { if (M.open) M.close(); return; }
+    // Jamais par-dessus la carte de fidélité : elle est peut-être devant le lecteur de la caisse.
+    if (document.hidden || panneau === panCarte) return;
+    if (document.getElementById('ouverture')) return void setTimeout(montrerMots, 400);
+    M.innerHTML = `<h2 id="mot-titre">${icone('mots')} ${l.length > 1 ? l.length + ' petits mots' : 'Un petit mot'}</h2>${l.map(([k, x]) => { const a = aAcheter(x.t); return `<div class="recu"><p>${h(x.t)}</p><small>${instantMot(x.d)[0].toUpperCase() + instantMot(x.d).slice(1)}</small>${a.length ? `<button class="bouton second" data-act="mot-ajouter" data-k="${h(k)}">${icone('plus')} Ajouter à la liste : ${h(a.join(', '))}</button>` : ''}</div>`; }).join('')}<button class="bouton" data-act="mot-vu">Vu</button>`;
+    if (!M.open) M.showModal();
+    if (l.some(([k]) => !sonnes.has(k))) { l.forEach(([k]) => sonnes.add(k)); try { navigator.vibrate?.([200, 100, 200]); } catch { } }
+  }
   // Avec une recherche, on montre aussi ce qui répond en dehors des filtres choisis : un filtre oublié ne cache plus un plat.
   function trouver() {
     const q = filtre.q.trim(), s = saisonDe(choix?.j || P());
@@ -251,14 +282,17 @@
     <section class="bloc"><h2>Affichage</h2><p>Ce choix ne concerne que ce téléphone. La carte de fidélité s’affiche toujours sur fond blanc.</p><div class="segments">${[['', 'Automatique'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([v, t]) => `<button data-act="theme" data-v="${v}" aria-pressed="${(document.documentElement.dataset.theme || '') === v}">${t}</button>`).join('')}</div></section>
     <section class="bloc"><h2>Mise à jour</h2><p>Version ${VERSION}, ${RECETTES.length} recettes dans la base. L’appli se met à jour toute seule quand tu l’ouvres.</p><div class="actions"><button class="bouton second" data-act="actualiser">${icone('boucle')} Mettre à jour maintenant</button></div></section>`;
   }
-  const VUES = { semaine: vueSemaine, recettes: vueRecettes, courses: vueCourses, foyer: vueFoyer };
+  const VUES = { semaine: vueSemaine, recettes: vueRecettes, courses: vueCourses, mots: vueMots, foyer: vueFoyer };
   function afficher(haut) {
     majRecettes();
     const glisse = ['.tuiles', '.puces', '.fidelite'].map(c => [c, $('#vue ' + c)?.scrollLeft || 0]);
-    const a = document.activeElement, id = a?.id, sel = id && a.tagName === 'INPUT' ? [a.value, a.selectionStart] : null, placard = $('#placard')?.open;
+    const a = document.activeElement, id = a?.id, sel = id && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? [a.value, a.selectionStart] : null, placard = $('#placard')?.open;
+    // Un texte en cours d'écriture survit à une mise à jour venue de l'autre téléphone, même sous une fenêtre.
+    const textes = haut ? [] : [...document.querySelectorAll('#vue form input[id], #vue form textarea[id]')].map(x => [x.id, x.value]);
     $('#vue').innerHTML = VUES[vue](); document.body.dataset.vue = vue;
     if (!haut) glisse.forEach(([c, x]) => { const n = $('#vue ' + c); if (n) n.scrollLeft = x; });
     if (placard && $('#placard')) $('#placard').open = true;
+    textes.forEach(([i, v]) => { const n = document.getElementById(i); if (n && v && !n.value) n.value = v; });
     if (sel && !haut) { const n = document.getElementById(id); if (n && $('#vue').contains(n)) { n.value = sel[0]; n.focus(); try { n.setSelectionRange(sel[1], sel[1]); } catch { } } }
     document.querySelectorAll('nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === vue)); observer(); point(); if (haut) scrollTo(0, 0); suivre();
   }
@@ -498,6 +532,9 @@
   const A = {
     aller: d => { vue = d.v; choix = null; nbVues = 24; afficher(true); },
     periode: d => { periode = decale(P(), +d.d); if (periode === debutDe(aujourdhui())) periode = null; afficher(); },
+    'vider-mots': (d, b) => { if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Touche encore pour tout effacer'; setTimeout(() => { delete b.dataset.sur; b.textContent = 'Vider les mots'; }, 4000); return; } maj({ mots: null }); dire('Mots effacés sur vos téléphones'); },
+    'mot-vu': () => maj(Object.fromEntries(mots().filter(([k, x]) => x.de !== MOI && !x.vu && sonnes.has(k)).map(([k]) => [`mots/${k}/vu`, Date.now()]))),
+    'mot-ajouter': d => { const a = aAcheter(E().mots?.[d.k]?.t || ''); maj({ [`mots/${d.k}/vu`]: Date.now(), ...Object.fromEntries(a.map(t => { const x = lireProduit(t); return ['plus/' + neuf(), { n: x.n, ...(x.q ? { q: x.q } : {}), r: devineRayon(x.n) }]; })) }); dire('Ajouté à la liste : ' + a.join(', ')); },
     fermer, cocher: d => cocher(d.t, d.k), 'oter-plus': d => maj({ ['plus/' + d.k]: null }),
     choisir: d => {
       // Pour un dessert ou un goûter, la recherche s'ouvre sur les desserts ; elle revient à tout pour un repas.
@@ -571,6 +608,7 @@
   document.addEventListener('submit', e => {
     e.preventDefault(); const f = e.target, b = f.querySelector('button.bouton');
     if (f.dataset.form === 'plus') { const n = f.n.value.trim(); if (!n) return; f.n.value = ''; const x = lireProduit(n); maj({ ['plus/' + neuf()]: { n: x.n, ...(x.q ? { q: x.q } : {}), r: devineRayon(x.n) } }); $('#ajout')?.focus(); }
+    if (f.dataset.form === 'mot') { const t = f.t.value.trim(); if (!t) return; f.t.value = ''; const vieux = Object.entries(E().mots || {}).filter(([, x]) => !(x?.d > Date.now() - 7 * JOUR)); maj({ ...Object.fromEntries(vieux.map(([k]) => ['mots/' + k, null])), ['mots/' + neuf()]: { t, d: Date.now(), de: MOI } }); dire(MEMOIRE.statut === 'ok' ? 'Mot envoyé' : 'Le mot partira au retour du réseau'); }
     if (f.dataset.form === 'idee') { const t = f.n.value.trim(); if (!t) return; f.n.value = ''; maj({ ['idees/' + neuf()]: { t, d: Date.now() } }); dire('Idée notée'); }
     if (f.dataset.form === 'produit') { const n = f.n.value.trim(), q = f.q.value.trim(); if (!n) return; const r = f.r.value || devineRayon(n), id = produit.id; if (f.rec?.checked) { ajouteRec(n, 4, r, q, !!f.r.value); } else maj({ ['plus/' + (id || neuf())]: { ...(id ? E().plus?.[id] : {}), n, q: q || null, r, c: f.r.value ? 1 : null } }); if ($('#ajout')) $('#ajout').value = ''; fermer(); if (!f.rec?.checked) dire(id ? 'Produit modifié' : `${n} : ajouté au rayon ${RAYONS[r]}`); }
     if (f.dataset.form === 'libre') { const n = f.n.value.trim(); if (n) { ecrit.t = n; A.ecrit(); } else if (repas(choix.j, choix.m)) A.libre({ v: '' }); }
@@ -580,12 +618,13 @@
     if (f.dataset.form === 'creer') connecter({ u: f.u.value, c: crea }, b);
     if (f.dataset.form === 'rejoindre') { const i = MEMOIRE.depuisLien(f.l.value); if (!i) $('#err').textContent = 'Ce lien n’est pas une invitation complète. Copie-le en entier.'; else connecter(i, b); }
   });
-  let prevu = 0; MEMOIRE.abonner(q => { if (q === 'statut' && vue !== 'foyer') return point(); cancelAnimationFrame(prevu); prevu = requestAnimationFrame(() => afficher()); });
+  let prevu = 0; MEMOIRE.abonner(q => { if (q === 'statut' && vue !== 'foyer') return point(); cancelAnimationFrame(prevu); prevu = requestAnimationFrame(() => { afficher(); if (q !== 'statut') montrerMots(); }); });
+  document.addEventListener('visibilitychange', montrerMots); D.addEventListener('close', montrerMots);
   function lienRecu() { const i = MEMOIRE.depuisLien(location.hash); if (!i) return; history.replaceState(history.state, '', location.pathname + location.search); if (MEMOIRE.foyer?.c === i.c) return; invit = i; ouvrirPanneau(panRejoindre); }
   addEventListener('hashchange', lienRecu);
   document.querySelectorAll('nav button').forEach(b => { b.innerHTML = icone(b.dataset.v) + `<span>${b.textContent}</span>`; });
   pile = [etape(cle())]; history.replaceState({ s: S, n: -1 }, '');
-  afficher(); MEMOIRE.ouvrir(); lienRecu();
+  afficher(); MEMOIRE.ouvrir(); lienRecu(); montrerMots();
   // Une appli installée peut rester des jours en mémoire : à chaque retour à l'écran, on cherche une nouvelle version.
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     const avant = !!navigator.serviceWorker.controller; let aJour = false;
