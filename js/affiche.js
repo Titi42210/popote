@@ -136,15 +136,16 @@ function marmite({c='#2446B8',c2='#17307F',visage=true,yeux='ouvert',w=1}={}){
   }
   const plat = (r, x, y, t) => `<svg x="${x - t / 2}" y="${y - t / 2}" width="${t}" height="${t}" viewBox="0 0 200 200">${dessinPlat(r).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
 
-  // s = { titre, dates, jours: [{ nom, num, repas: [{ moment, nom, r, plus: [texte] }] }] }
+  // s = { titre, dates, corvee, jours: [{ nom, num, qui, repas: [{ moment, nom, r, plus: [texte] }] }] }
   // r est la recette, absente pour « Restes » ou « Restaurant » ; plus : deuxième plat et dessert, en petit dessous.
   function dessiner(s) {
     const P = PERSO, n = s.jours.length, pas = Math.min(746 / n, 150), haut = 142 + (746 - pas * n) / 2, k = pas - 9, t = k * .86;
-    let d = `<rect width="${W}" height="${H}" fill="#FFC93C"/>${rayons(W / 2, 980, '#FFDB70', 22)}` + texte(s.titre, W / 2, 62, 720, 58, { g: 800, a: 'middle', c: '#E63946', bord: '#fff', max: 1 }) + texte(s.dates, W / 2, 110, 700, 23, { a: 'middle', max: 1 });
+    let d = `<rect width="${W}" height="${H}" fill="#FFC93C"/>${rayons(W / 2, 980, '#FFDB70', 22)}` + texte(s.titre, W / 2, 62, 720, 58, { g: 800, a: 'middle', c: '#E63946', bord: '#fff', max: 1 }) + texte(s.dates, W / 2, s.corvee ? 104 : 110, 700, 23, { a: 'middle', max: 1 }) + (s.corvee ? texte(s.corvee, W / 2, 128, 700, 16.5, { a: 'middle', max: 1 }) : '');
     s.jours.forEach((j, i) => {
       const y = haut + i * pas, m = y + k / 2, c = COULEURS[i % 7], l = 590 / (j.repas.length || 1);
       d += `<rect x="34" y="${y + 4}" width="726" height="${k}" rx="22" fill="${N}"/><rect x="34" y="${y}" width="726" height="${k}" rx="22" fill="#fff" stroke="${N}" stroke-width="3.5"/><path d="M56 ${y}H158V${y + k}H56a22 22 0 0 1-22-22V${y + 22}a22 22 0 0 1 22-22Z" fill="${c}" stroke="${N}" stroke-width="3.5"/>`
-        + texte(j.nom, 96, m - 14, 112, 21, { g: 800, a: 'middle', c: '#fff', max: 1 }) + texte(j.num, 96, m + 16, 100, 31, { g: 800, a: 'middle', c: '#fff', max: 1 });
+        + texte(j.nom, 96, m - (j.qui ? 29 : 14), 112, 21, { g: 800, a: 'middle', c: '#fff', max: 1 }) + texte(j.num, 96, m + (j.qui ? -1 : 16), 100, 31, { g: 800, a: 'middle', c: '#fff', max: 1 })
+        + (j.qui ? `<rect x="41" y="${m + 18}" width="110" height="24" rx="12" fill="#fff"/>` + texte(j.qui, 96, m + 30, 98, 16, { g: 800, a: 'middle', c, max: 1 }) : '');
       if (!j.repas.length) d += texte('Rien de prévu', 180, m, 500, 20, { c: '#8B7F86' });
       j.repas.forEach((x, q) => {
         const x0 = 168 + q * l, xt = x0 + (x.r ? t + 10 : 14), seul = j.repas.length === 1;

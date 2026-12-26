@@ -25,6 +25,9 @@
     bol(R, k) { let s = bolVide(k[0]) + rond(100, 100, 56, '#fff', 'opacity=".09"');
       s += `<path d="M62 96q20-26 42-6t34-10" fill="none" stroke="${k[2]}" stroke-width="7" stroke-linecap="round" opacity=".9"/>`;
       return s + semis(R, 15, 48, (x, y, i) => i % 3 ? rond(x, y, 3 + R() * 4, k[1]) : blob(x, y, 7, k[2], R)) + herbes(R, 42, 6); },
+    nouilles(R, k) { let s = bolVide(k[0]) + rond(100, 100, 56, '#fff', 'opacity=".12"');
+      for (let i = 0; i < 9; i++) { const y = 58 + i * 10, l = Math.sqrt(58 * 58 - (y - 98) ** 2), x = 100 - l; let d = `M${f(x)} ${y}`; for (let a = x; a < 100 + l - 8; a += 14) d += `q3.5 ${i % 2 ? -7 : 7} 7 0t7 0`; s += `<path d="${d}" fill="none" stroke="${i % 3 ? '#F2CF73' : '#E3B24C'}" stroke-width="5" stroke-linecap="round"/>`; }
+      return s + semis(R, 8, 40, (x, y, i) => i % 2 ? blob(x, y, 8, k[1], R) : rond(x, y, 4.5, k[2])) + herbes(R, 38, 6); },
     pates(R, k) { let s = assiette();
       for (let i = 0; i < 26; i++) { const a = R() * 360, r = 12 + R() * 38; s += `<ellipse cx="100" cy="100" rx="${f(r)}" ry="${f(r * (.72 + R() * .3))}" transform="rotate(${f(a)} 100 100)" fill="none" stroke="${i % 3 ? '#F2CF73' : '#E3B24C'}" stroke-width="4.6" stroke-dasharray="${f(r * 4)} ${f(r * .9)}"/>`; }
       s += blob(100, 98, 25, k[0], R, 'opacity=".95"') + semis(R, 10, 25, (x, y) => blob(x, y, 6, k[1], R)) + semis(R, 9, 36, (x, y) => rond(x, y, 2.6, k[2]));

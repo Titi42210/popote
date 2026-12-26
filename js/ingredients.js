@@ -373,4 +373,29 @@ kebab|Viande à kebab|Viande à kebab|g|S|1|V
 potatoes|Potatoes|Potatoes|g|S|1|
 puree|Purée en flocons|Purée en flocons|sachet|E|125|
 saucisson|Saucisson sec|Saucisson sec||B|250|C
+nouillespoulet|Nouilles instantanées au poulet|Nouilles instantanées au poulet|paquet|M|1|V
+nouillesboeuf|Nouilles instantanées au bœuf|Nouilles instantanées au bœuf|paquet|M|1|R
+nouillescanard|Nouilles instantanées au canard|Nouilles instantanées au canard|paquet|M|1|V
+nouillesporc|Nouilles instantanées au porc|Nouilles instantanées au porc|paquet|M|1|C
+nouillescrevette|Nouilles instantanées aux crevettes|Nouilles instantanées aux crevettes|paquet|M|1|P
+nouillesfruitsmer|Nouilles instantanées aux fruits de mer|Nouilles instantanées aux fruits de mer|paquet|M|1|P
+nouilleslegume|Nouilles instantanées aux légumes|Nouilles instantanées aux légumes|paquet|M|1|
+nouilleschampignon|Nouilles instantanées aux champignons|Nouilles instantanées aux champignons|paquet|M|1|
+nouillescurry|Nouilles instantanées au curry|Nouilles instantanées au curry|paquet|M|1|V
+nouillescurryvert|Nouilles instantanées au curry vert|Nouilles instantanées au curry vert|paquet|M|1|V
+nouillespouletepice|Nouilles instantanées au poulet épicé|Nouilles instantanées au poulet épicé|paquet|M|1|V
+nouillesboeufepice|Nouilles instantanées au bœuf épicé|Nouilles instantanées au bœuf épicé|paquet|M|1|R
+nouillesfromage|Nouilles instantanées goût fromage|Nouilles instantanées goût fromage|paquet|M|1|V
+nouillescarbonara|Nouilles instantanées goût carbonara|Nouilles instantanées goût carbonara|paquet|M|1|C
+nouillesteriyaki|Nouilles instantanées goût teriyaki|Nouilles instantanées goût teriyaki|paquet|M|1|V
+nouillesyakisoba|Nouilles instantanées sautées façon yakisoba|Nouilles instantanées sautées façon yakisoba|paquet|M|1|V
+nouillessoja|Nouilles instantanées à la sauce soja (shoyu)|Nouilles instantanées à la sauce soja (shoyu)|paquet|M|1|V
+nouillesmiso|Nouilles instantanées au miso|Nouilles instantanées au miso|paquet|M|1|V
+nouillestonkotsu|Nouilles instantanées au bouillon de porc (tonkotsu)|Nouilles instantanées au bouillon de porc (tonkotsu)|paquet|M|1|C
+nouillestomyum|Nouilles instantanées tom yam, citronnelle et crevette|Nouilles instantanées tom yam, citronnelle et crevette|paquet|M|1|P
+nouilleskimchi|Nouilles instantanées au kimchi|Nouilles instantanées au kimchi|paquet|M|1|P
+nouillessesame|Nouilles instantanées au sésame|Nouilles instantanées au sésame|paquet|M|1|V
+nouillesbarbecue|Nouilles instantanées goût barbecue|Nouilles instantanées goût barbecue|paquet|M|1|R
+nouillescoco|Nouilles instantanées au lait de coco|Nouilles instantanées au lait de coco|paquet|M|1|V
+rizexpress|Riz express au micro-ondes|Riz express au micro-ondes|sachet|E|250|
 `;
