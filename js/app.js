@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 19;
+  const VERSION = 20;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -214,6 +214,15 @@
   }
   const options = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${String(v) === k ? 'selected' : ''}>${h(t)}</option>`).join('');
   const optJours = v => [1, 2, 3, 4, 5, 6, 0].map(d => `<option value="${d}" ${v === d ? 'selected' : ''}>${JOURS[d]}</option>`).join('');
+  // Boîte à idées : partagée dans le foyer, les idées faites passent en bas.
+  const idees = () => Object.entries(E().idees || {}).filter(([, x]) => x?.t).sort(([, a], [, b]) => !!a.f - !!b.f || (b.d || 0) - (a.d || 0));
+  function boiteIdees() {
+    const l = idees(), reste = l.filter(([, x]) => !x.f).length;
+    return `<section class="bloc"><h2>Boîte à idées</h2><p>Une envie pour Popote ? Note-la ici, elle apparaît sur vos deux téléphones.</p>
+      <form class="ajouter" data-form="idee"><label class="cache" for="idee">Nouvelle idée</label><input id="idee" name="n" placeholder="Ce serait bien si…" autocomplete="off" maxlength="300" enterkeyhint="done"><button class="bouton" aria-label="Ajouter l’idée">${icone('plus')}</button></form>
+      ${l.length ? `<ul class="idees">${l.map(([k, x]) => `<li class="${x.f ? 'fait' : ''}"><button data-act="idee-faite" data-k="${h(k)}" aria-pressed="${!!x.f}"><span class="boite">${icone('coche')}</span><span class="txt"><b>${h(x.t)}</b><small>${x.f ? 'C’est fait' : x.d ? 'Notée le ' + new Date(x.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : ''}</small></span></button><button class="petit" data-act="oter-idee" data-k="${h(k)}" aria-label="Supprimer cette idée">${icone('croix')}</button></li>`).join('')}</ul>` : ''}
+      ${reste ? `<div class="actions"><button class="bouton second" data-act="envoyer-idees">${icone('partage')} Envoyer ${reste > 1 ? `les ${reste} idées` : 'l’idée'}</button></div>` : ''}</section>`;
+  }
   const TOUR = '2026-12-21', CORVEE = 'vider la vaisselle, mettre la table';
   function vueFoyer() {
     const g = reg(), s = etatSynchro(), f = MEMOIRE.foyer, ev = E().evite || {};
@@ -228,6 +237,7 @@
     <section class="bloc"><h2>À éviter</h2><p>Les recettes qui en contiennent disparaissent des listes et des propositions.</p><div class="puces libre">${Object.keys(GROUPES).map(k => `<button class="puce" data-act="evite" data-v="g_${k}" aria-pressed="${!!ev['g_' + k]}">${GROUPES[k][0]}</button>`).join('')}${Object.keys(ev).filter(k => ING[k]).map(k => `<button class="puce" data-act="evite" data-v="${k}" aria-pressed="true">${h(ING[k].des)}</button>`).join('')}</div>
       <label class="seul">Un ingrédient en particulier<select id="eviter"><option value="">Choisir…</option>${Object.values(ING).filter(i => !ev[i.id]).sort((a, b) => a.des.localeCompare(b.des, 'fr')).map(i => `<option value="${i.id}">${h(i.des)}</option>`).join('')}</select></label>
       <p class="aide">En cas d’allergie, vérifie toujours les étiquettes : l’appli ne connaît pas la composition exacte des produits.</p></section>
+    ${boiteIdees()}
     <section class="bloc"><h2>Affichage</h2><p>Ce choix ne concerne que ce téléphone. La carte de fidélité s’affiche toujours sur fond blanc.</p><div class="segments">${[['', 'Automatique'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([v, t]) => `<button data-act="theme" data-v="${v}" aria-pressed="${(document.documentElement.dataset.theme || '') === v}">${t}</button>`).join('')}</div></section>
     <section class="bloc"><h2>Mise à jour</h2><p>Version ${VERSION}, ${RECETTES.length} recettes dans la base. L’appli se met à jour toute seule quand tu l’ouvres.</p><div class="actions"><button class="bouton second" data-act="actualiser">${icone('boucle')} Mettre à jour maintenant</button></div></section>`;
   }
@@ -513,6 +523,8 @@
     produit: d => { const x = E().plus?.[d.k]; produit = x ? { id: d.k, n: x.n, q: x.q || '', r: rayonActuel(x) } : { n: $('#ajout')?.value.trim() || '', q: '', r: '' }; if (!x && produit.n) Object.assign(produit, lireProduit(produit.n)); ouvrirPanneau(panProduit); },
     recette: d => { const x = E().recettes?.[d.id]; maRecette = x ? { ...x, id: d.id } : { n: '', g: 'plat', t: 30, p: reg().p, i: '', f: '', e: '' }; ouvrirPanneau(panRecette, true); D.scrollTop = 0; },
     'oter-recette': () => { if (!confirmer) { confirmer = true; D.querySelector('[data-act=oter-recette]').textContent = 'Touche encore pour supprimer'; setTimeout(() => { confirmer = false; const b = D.querySelector('[data-act=oter-recette]'); if (b) b.textContent = 'Supprimer cette recette'; }, 3500); return; } const id = maRecette.id; confirmer = false; fermer(); maj({ ['recettes/' + id]: null, ['fav/m_' + id]: null }); dire('Recette supprimée'); },
+    'idee-faite': d => maj({ [`idees/${d.k}/f`]: E().idees?.[d.k]?.f ? null : 1 }), 'oter-idee': d => maj({ ['idees/' + d.k]: null }),
+    'envoyer-idees': () => envoyer('Idées pour Popote', 'Idées pour Popote :\n' + idees().filter(([, x]) => !x.f).map(([, x]) => '- ' + x.t).join('\n')),
     affiche: creerAffiche, 'envoyer-pdf': envoyerPdf, 'garder-pdf': garderPdf,
     partager: () => { const l = liste(P()).items.filter(x => !x.fait); if (!l.length) return dire('La liste est vide'); envoyer('Liste de courses', rayonsVus.filter(r => l.some(x => x.r === r)).map(r => RAYONS[r].toUpperCase() + '\n' + l.filter(x => x.r === r).map(x => '- ' + x.nom + (x.q ? ' : ' + x.q : '')).join('\n')).join('\n\n')); },
     'nouvelle-carte': () => { brouillon = { nom: '', num: '', coul: 0, commun: true }; ouvrirPanneau(panNouvelle); }, scan: scanner, lampe: (d, b) => lampe(b), 'stop-scan': () => { arretScan(); brouillon.scan = false; remplir(); }, couleur: d => { garde(); brouillon.coul = +d.v; remplir(); },
@@ -549,6 +561,7 @@
   document.addEventListener('submit', e => {
     e.preventDefault(); const f = e.target, b = f.querySelector('button.bouton');
     if (f.dataset.form === 'plus') { const n = f.n.value.trim(); if (!n) return; f.n.value = ''; const x = lireProduit(n); maj({ ['plus/' + neuf()]: { n: x.n, ...(x.q ? { q: x.q } : {}), r: devineRayon(x.n) } }); $('#ajout')?.focus(); }
+    if (f.dataset.form === 'idee') { const t = f.n.value.trim(); if (!t) return; f.n.value = ''; maj({ ['idees/' + neuf()]: { t, d: Date.now() } }); dire('Idée notée'); }
     if (f.dataset.form === 'produit') { const n = f.n.value.trim(), q = f.q.value.trim(); if (!n) return; const r = f.r.value || devineRayon(n), id = produit.id; if (f.rec?.checked) { ajouteRec(n, 4, r, q, !!f.r.value); } else maj({ ['plus/' + (id || neuf())]: { ...(id ? E().plus?.[id] : {}), n, q: q || null, r, c: f.r.value ? 1 : null } }); if ($('#ajout')) $('#ajout').value = ''; fermer(); if (!f.rec?.checked) dire(id ? 'Produit modifié' : `${n} : ajouté au rayon ${RAYONS[r]}`); }
     if (f.dataset.form === 'libre') { const n = f.n.value.trim(); if (n) { ecrit.t = n; A.ecrit(); } }
     if (f.dataset.form === 'recette') { const n = f.n.value.trim(), i = f.i.value.trim(); if (!n || !i) return; const id = maRecette.id || neuf(); maj({ ['recettes/' + id]: { n, g: f.g.value, t: +f.t.value, p: +f.p.value, i, f: f.f.value.trim(), e: [...f.querySelectorAll('[name=e]:checked')].map(c => c.value).join('') } }); majRecettes(); remplace = true; dire(maRecette.id ? 'Recette modifiée' : 'Recette ajoutée à la base'); A.ouvrir({ id: 'm_' + id }); D.scrollTop = 0; }
