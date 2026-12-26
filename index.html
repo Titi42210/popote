@@ -31,9 +31,10 @@ appliquerTheme();
 <body>
 <div id="ouverture" aria-hidden="true"></div>
 <script src="js/ouverture.js"></script>
-<nav aria-label="Navigation"><strong>Popote</strong><button data-act="aller" data-v="semaine">Semaine</button><button data-act="aller" data-v="recettes">Recettes</button><button data-act="aller" data-v="courses">Courses</button><button data-act="aller" data-v="foyer">Foyer</button><p id="etat" role="status"></p></nav>
+<nav aria-label="Navigation"><strong>Popote</strong><button data-act="aller" data-v="semaine">Semaine</button><button data-act="aller" data-v="recettes">Recettes</button><button data-act="aller" data-v="courses">Courses</button><button data-act="aller" data-v="mots">Mots</button><button data-act="aller" data-v="foyer">Foyer</button><p id="etat" role="status"></p></nav>
 <main id="vue"></main>
 <dialog id="panneau"></dialog>
+<dialog id="mot" aria-labelledby="mot-titre"></dialog>
 <div id="bulle" role="status" popover="manual"></div>
 <script src="lib/qrcode.js"></script>
 <script src="lib/jsbarcode.min.js"></script>
