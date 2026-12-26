@@ -18,7 +18,7 @@
     return p[b.length];
   }
   const fiches = new WeakMap(), sons = new Map(), sonDe = m => { if (!sons.has(m)) sons.set(m, son(m)); return sons.get(m); };
-  const fiche = r => { let f = fiches.get(r); if (!f) { const n = decoupe(r.nom); fiches.set(r, f = { nom: new Set([...n, ...n.slice(1).map((m, i) => n[i] + m)]), tout: new Set(decoupe(r.cherche)) }); } return f; };
+  const fiche = r => { let f = fiches.get(r); if (!f) { const n = decoupe(r.nom); fiches.set(r, f = { nom: new Set([...n, ...n.slice(1).map((m, i) => n[i] + m)]), tout: new Set(decoupe(r.cherche + ' ' + r.etiquettes)) }); } return f; };
   // Mots de la base qui ressemblent à m, avec une note. Les mots approchants ne servent que si rien ne correspond vraiment.
   function proches(m, mots) {
     const sur = new Map(), flou = new Map(), s = son(m), max = s.length < 4 ? 0 : s.length < 7 ? 1 : 2;
@@ -33,15 +33,15 @@
   function chercher(texte, recettes) {
     const q = decoupe(texte).flatMap(m => (SYNONYMES[m] || m).split(' ')); if (!q.length) return recettes;
     const mots = new Set(); recettes.forEach(r => { const f = fiche(r); f.nom.forEach(m => mots.add(m)); f.tout.forEach(m => mots.add(m)); });
-    // « cous cous », « hot dog » : deux morceaux d'un même mot.
-    for (let i = 0; i < q.length - 1; i++) if (mots.has(q[i] + q[i + 1])) q.splice(i, 2, q[i] + q[i + 1]);
+    // « cous cous », « hot dog » : deux morceaux d'un même mot, sauf si chacun veut déjà dire quelque chose (« nouilles poulet »).
+    for (let i = 0; i < q.length - 1; i++) if (mots.has(q[i] + q[i + 1]) && !(mots.has(q[i]) && mots.has(q[i + 1]))) q.splice(i, 2, q[i] + q[i + 1]);
     const p = q.map(m => proches(m, mots)); let mieux = 0;
     const t = recettes.map(r => {
       const f = fiche(r); let n = 0, note = 0;
       p.forEach(x => { let a = 0; for (const [v, k] of x) { if (f.nom.has(v)) a = Math.max(a, k * 3); else if (f.tout.has(v)) a = Math.max(a, k); } if (a) { n++; note += a; } });
       mieux = Math.max(mieux, n); return { r, n, note: note - f.nom.size * .1 }; // à égalité, le nom le plus court d'abord
     });
-    return mieux ? t.filter(x => x.n === mieux).sort((a, b) => b.note - a.note || a.r.ordre - b.r.ordre).map(x => x.r) : [];
+    return mieux ? t.filter(x => x.n === mieux).sort((a, b) => b.note - a.note || (a.r.saveur ?? 1e4) - (b.r.saveur ?? 1e4) || a.r.ordre - b.r.ordre).map(x => x.r) : [];
   }
   // Corrige une faute de frappe dans un plat écrit à la main ; un mot inconnu reste tel quel.
   let connus = null;
