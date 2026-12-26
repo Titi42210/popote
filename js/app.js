@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 17;
+  const VERSION = 18;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
