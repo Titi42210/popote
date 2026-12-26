@@ -3,6 +3,8 @@
 Nos menus de la semaine, avec la liste de courses qui se remplit toute seule.
 
 - 1054 recettes originales, classées par envie (street food, végétarien, plein de légumes…) par type de plat, par cuisine et par saison.
+- Recherche tolérante : mots incomplets, fautes de frappe et mots écrits comme ils s'entendent.
+- Repas écrit à la main : « steak haché frites » ajoute les steaks et les frites à la liste de courses, sans recette.
 - Une semaine réglable, à remplir soi-même ou à faire proposer.
 - Une liste de courses rangée par rayon, dans l'ordre du parcours en magasin, avec les produits récurrents et les cartes de fidélité.
 - Les menus de la semaine en affiche PDF, à envoyer ou à imprimer.

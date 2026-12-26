@@ -358,4 +358,19 @@ emmentalbloc|Emmental en morceaux|Emmental en morceaux|g|C|1|
 aspergebocal|Petites asperges vertes en bocal|Petites asperges vertes en bocal|g|E|1|v
 houmous|Houmous|Houmous|g|C|1|
 tzatziki|Tzatziki|Tzatziki|g|C|1|
+cordonbleu|Cordon bleu|Cordons bleus||B|110|V
+nuggets|Nuggets de poulet|Nuggets de poulet|g|S|1|V
+poissonpane|Poisson pané|Poissons panés||S|100|P
+knack|Saucisse de Strasbourg|Saucisses de Strasbourg||B|50|C
+chipolata|Chipolata|Chipolatas||B|60|C
+boulettes|Boulettes de bœuf|Boulettes de bœuf|g|S|1|R
+pizzaprete|Pizza toute prête|Pizzas toutes prêtes||S|400|
+raviolis|Raviolis en boîte|Raviolis en boîte|boîte|E|800|R
+soupeprete|Soupe en brique|Soupe en brique|ml|E|1|v
+poelee|Poêlée de légumes|Poêlée de légumes|g|S|1|v
+ratatouille|Ratatouille|Ratatouille|boîte|E|375|v
+kebab|Viande à kebab|Viande à kebab|g|S|1|V
+potatoes|Potatoes|Potatoes|g|S|1|
+puree|Purée en flocons|Purée en flocons|sachet|E|125|
+saucisson|Saucisson sec|Saucisson sec||B|250|C
 `;
