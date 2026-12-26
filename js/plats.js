@@ -3,6 +3,8 @@
   const { ING, RECETTES, sansAccent } = BASE;
   // Expressions courantes, des plus précises aux plus générales : [ce qui est écrit, quantités par personne].
   const PLATS = [
+    // Nouilles instantanées : un paquet par personne, dans la saveur écrite.
+    [/yakisobas?/, 'nouillesyakisoba 1'], ...'curry vert:curryvert|poulet epice:pouletepice|boeuf epice:boeufepice|poulets?:poulet|boeufs?:boeuf|canards?:canard|porcs?:porc|crevettes?:crevette|fruits de mer:fruitsmer|legumes?:legume|champignons?:champignon|curry:curry|fromages?:fromage|carbonara:carbonara|teriyaki:teriyaki|miso:miso|kimchi:kimchi|coco:coco'.split('|').map(x => x.split(':')).map(([m, k]) => [new RegExp(`(?:nouilles? instantanees?|yum ?yum) (?:sautees )?(?:au |aux |a la |gout |saveur |sauce )?${m}`), `nouilles${k} 1`]), [/nouilles? instantanees?|yum ?yum/, 'nouillespoulet 1'],
     [/steaks?( haches?)? surgeles?/, 'steaksurgele 1'], [/steaks? haches?|steaks?/, 'steakhache 1'], [/(viande|boeuf) hachee?/, 'boeufhache 125'],
     [/(cheese ?burger|ham ?burger|burger)s?/, 'painburger 1,steakhache 1,cheddar 25,laitue 0.1,tomate 0.25'], [/hot ?dogs?/, 'painhotdog 1,knack 1'],
     [/croques?( monsieur| madame)?/, 'paindemie 4,jambon 1,rape 40'], [/kebabs?/, 'kebab 130,painpita 1,laitue 0.1,tomate 0.5'], [/(tacos?|fajitas?|wraps?)/, 'tortilla 2,poulet 120,rape 30'],

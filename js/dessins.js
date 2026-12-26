@@ -1,6 +1,6 @@
 // Dessine chaque plat vu de dessus, à partir d'une forme et de quelques couleurs.
 (function () {
-  const C = { r: '#D8412F', o: '#EE8B2D', j: '#F3C244', v: '#7DB64A', V: '#2F7443', b: '#A5653A', B: '#5E3524', c: '#F6E3B8', w: '#FCF8EE', p: '#F29A86', m: '#7A3B66', n: '#2C2B33', d: '#E0A44A' };
+  const C = { r: '#D8412F', o: '#EE8B2D', j: '#F3C244', v: '#7DB64A', V: '#2F7443', b: '#A5653A', B: '#5E3524', c: '#F6E3B8', w: '#FCF8EE', p: '#F29A86', m: '#7A3B66', n: '#2C2B33', d: '#E0A44A', l: '#2F6FD0', t: '#1E9AA8', k: '#E0508A' };
   const hasard = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = Math.imul(h ^ h >>> 15, 1 | h); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
   const f = n => n.toFixed(1);
   const rond = (x, y, r, c, plus = '') => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" ${plus}/>`;
@@ -25,6 +25,17 @@
     bol(R, k) { let s = bolVide(k[0]) + rond(100, 100, 56, '#fff', 'opacity=".09"');
       s += `<path d="M62 96q20-26 42-6t34-10" fill="none" stroke="${k[2]}" stroke-width="7" stroke-linecap="round" opacity=".9"/>`;
       return s + semis(R, 15, 48, (x, y, i) => i % 3 ? rond(x, y, 3 + R() * 4, k[1]) : blob(x, y, 7, k[2], R)) + herbes(R, 42, 6); },
+    // Pot de nouilles instantanées : la couleur dit la saveur, les écritures sont fausses.
+    pot(R, k) { const c = k[0], trait = (d, e, l, o = '') => `<path d="${d}" fill="none" stroke="${e}" stroke-width="${l}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`;
+      let s = '<ellipse cx="100" cy="180" rx="50" ry="8" fill="#0B1B33" opacity=".14"/>' + `<path d="M46 58H154L139 170Q138 180 128 180H72Q62 180 61 170Z" fill="#FFFFFF"/><path d="M48.500 77H151.500L142.500 144H57.500Z" fill="${c}"/><path d="M130 58H154L139 170Q138 180 128 180H116Z" fill="#0B1B33" opacity=".09"/>`;
+      s += trait('M62 158H138', c, 5) + trait('M66 168H112', c, 3, 'opacity=".5"');
+      s += trait('M66 90l8 9 8-9M74 99v10M91 89v20M85 96h13M107 90h13l-9 9h11l-13 11M132 89l-4 20M127 97h9', '#FFFFFF', 4.5);
+      s += `<path d="M74 123H126Q124 140 100 140Q76 140 74 123Z" fill="#FFFFFF"/>` + trait('M82 122q4-7 8 0t8 0 8 0 8 0', '#F3C244', 4) + trait('M116 120l14-10M121 122l14-9', '#5E3524', 2.6);
+      s += `<rect x="40" y="48" width="120" height="13" rx="6.5" fill="#E7ECF5"/><path d="M44 49Q100 37 156 49L150 36Q146 25 132 29Q92 21 56 34Q44 38 44 49Z" fill="${c}"/><path d="M132 29Q146 25 150 36L156 49Q140 45 124 44Z" fill="#DCE3F0"/>`;
+      return s + trait('M64 40q14-5 28-5M70 45q10-2 18-2', '#FFFFFF', 3, 'opacity=".85"'); },
+    nouilles(R, k) { let s = bolVide(k[0]) + rond(100, 100, 56, '#fff', 'opacity=".12"');
+      for (let i = 0; i < 9; i++) { const y = 58 + i * 10, l = Math.sqrt(58 * 58 - (y - 98) ** 2), x = 100 - l; let d = `M${f(x)} ${y}`; for (let a = x; a < 100 + l - 8; a += 14) d += `q3.5 ${i % 2 ? -7 : 7} 7 0t7 0`; s += `<path d="${d}" fill="none" stroke="${i % 3 ? '#F2CF73' : '#E3B24C'}" stroke-width="5" stroke-linecap="round"/>`; }
+      return s + semis(R, 8, 40, (x, y, i) => i % 2 ? blob(x, y, 8, k[1], R) : rond(x, y, 4.5, k[2])) + herbes(R, 38, 6); },
     pates(R, k) { let s = assiette();
       for (let i = 0; i < 26; i++) { const a = R() * 360, r = 12 + R() * 38; s += `<ellipse cx="100" cy="100" rx="${f(r)}" ry="${f(r * (.72 + R() * .3))}" transform="rotate(${f(a)} 100 100)" fill="none" stroke="${i % 3 ? '#F2CF73' : '#E3B24C'}" stroke-width="4.6" stroke-dasharray="${f(r * 4)} ${f(r * .9)}"/>`; }
       s += blob(100, 98, 25, k[0], R, 'opacity=".95"') + semis(R, 10, 25, (x, y) => blob(x, y, 6, k[1], R)) + semis(R, 9, 36, (x, y) => rond(x, y, 2.6, k[2]));
