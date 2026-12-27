@@ -67,8 +67,15 @@ input::placeholder,textarea::placeholder{color:var(--doux)}
 .rayon li .txt{flex:1}.rayon li b{font-weight:600;line-height:1.25}.rayon li small{color:var(--doux);font-size:13px;line-height:1.3;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rayon em{font-style:normal;font-weight:650;white-space:nowrap}
 .boite{width:26px;height:26px;border:2px solid var(--doux);border-radius:8px;display:grid;place-items:center;flex:none}.boite .ic{width:18px;stroke-width:3;opacity:0}
 .fait .boite{background:var(--vert);border-color:var(--vert);color:var(--carte)}.fait .boite .ic{opacity:1}.fait b,.fait em{color:var(--doux);text-decoration:line-through;font-weight:400!important}
-.boite{transition:transform .12s}.rayon li>button:active .boite{transform:scale(.84)}
-.passe-dessus,.passe-dessous{position:relative;background:var(--carte)}.passe-dessus{z-index:1}
+.boite{transition:transform .32s var(--ressort)}.rayon li>button:active .boite{transform:scale(.84)}
+.rayon.ouvert{overflow:visible}.se-range,.en-vol{position:relative;background:var(--carte)}.rayon.ouvert li:nth-last-child(-n+2){border-radius:0 0 17px 17px}.en-vol{z-index:2;pointer-events:none;border-radius:12px}
+/* Relief : les boutons ont une épaisseur et s'enfoncent, les cartes sont posées sur le fond. */
+:root{--ressort:cubic-bezier(.34,1.7,.6,1)}
+.bouton{--cote:color-mix(in srgb,var(--bleu) 72%,#000);box-shadow:inset 0 1px 0 rgb(255 255 255/.22),0 3px 0 var(--cote),0 8px 14px -6px rgb(8 12 26/.35);transition:transform .32s var(--ressort),box-shadow .2s}
+.bouton.second{--cote:color-mix(in srgb,var(--bleu-pale) 84%,var(--bleu));box-shadow:inset 0 1px 0 rgb(255 255 255/.4),0 3px 0 var(--cote),0 7px 12px -7px rgb(8 12 26/.28)}
+.bouton:active,.bouton.second:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgb(255 255 255/.1),0 0 0 var(--cote),0 1px 2px rgb(8 12 26/.3);transition-duration:.07s}
+.rayon{box-shadow:0 1px 2px rgb(8 12 26/.05),0 12px 22px -14px rgb(8 12 26/.28)}.rond{box-shadow:0 2px 0 var(--trait),0 6px 10px -5px rgb(8 12 26/.25);transition:transform .32s var(--ressort)}.rond:active{transform:translateY(2px)}
+.boite{box-shadow:inset 0 2px 3px rgb(8 12 26/.16)}.fait .boite{box-shadow:inset 0 1px 0 rgb(255 255 255/.3),0 2px 4px -1px rgb(8 12 26/.35)}
 .se-barre{position:relative;text-decoration-color:transparent!important}.barre{position:absolute;left:0;height:1.5px;background:currentColor;transform-origin:0 50%}
 .roule{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom}.roule::before{content:attr(data-avant);position:absolute;right:0;top:0}.roule>span{display:block}
 .petit{width:46px;min-height:46px;display:grid;place-items:center;color:var(--doux);flex:none}.petit .ic{width:18px}
