@@ -21,7 +21,7 @@
   if (!g) return o.remove();
   o.append(toile);
   let image = 0;
-  const partir = () => { if (o.classList.contains('part')) return; o.classList.add('part'); setTimeout(() => { cancelAnimationFrame(image); o.remove(); g.getExtension('WEBGL_lose_context')?.loseContext(); }, 300); };
+  const partir = () => { if (o.classList.contains('part') || window.rechargerSousLeDessin?.()) return; o.classList.add('part'); setTimeout(() => { cancelAnimationFrame(image); o.remove(); g.getExtension('WEBGL_lose_context')?.loseContext(); }, 300); };
   o.addEventListener('click', partir);
   const tailler = () => { const d = Math.min(devicePixelRatio || 1, 3); toile.width = innerWidth * d; toile.height = innerHeight * d; g.viewport(0, 0, toile.width, toile.height); };
   const vider = () => { g.clearColor(...FOND[nom].map(c => c / 255), 1); g.clear(g.COLOR_BUFFER_BIT); };

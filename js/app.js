@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 25;
+  const VERSION = 26;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -67,13 +67,13 @@
     else if (type === 'p') maj({ [`plus/${cle}/ok`]: E().plus[cle].ok ? null : p });
     else { const l = liste(p), x = [...l.items, ...l.placard].find(i => i.cle === cle); maj({ [`coches/${p}/${cle}`]: x.fait ? null : Math.max(x.val, 1e-3) }); }
   }
-  const DEVINE = [[/surgel|\bglaces?\b/, 'S'], [/couche|bebe|petits? pots?\b|biberon/, 'K'], [/croquette|litiere|\bchats?\b|\bchiens?\b|patee/, 'Z'], [/papier (toil|wc|hyg)|\bpq\b|mouchoir|lessive|eponge|sopalin|essuie|poubelle|nettoy|javel|vaisselle|lingette|desodor|adoucissant/, 'N'], [/shampo|savon|dentif|brosse a dent|creme (hydr|sol)|\bdeo|rasoir|coton|maquill|mascara|gel douche|parfum|serviettes? hyg|tampon/, 'H'],
+  const DEVINE = [[/surgel|\bglaces?\b/, 'S'], [/couche|bebe|petits? pots?\b|biberon/, 'K'], [/croquette|litiere|\bchats?\b|\bchiens?\b|patee/, 'Z'], [/papier (toil|wc|hyg)|\bpq\b|mouchoir|lessive|eponge|sopalin|essuie|poubelle|nettoy|javel|vaisselle|lingette|desodor|adoucissant|demineral|distillee/, 'N'], [/shampo|savon|dentif|brosse a dent|creme (hydr|sol)|\bdeo|rasoir|coton|maquill|mascara|gel douche|parfum|serviettes? hyg|tampon|\beau (micell|therm|oxyg|de (toil|colog))/, 'H'],
     [/\blivre|magazine|journal|cahier|stylo|feutre|crayon|enveloppe|timbre|carte d.anniv/, 'J'], [/chaussette|\bcollants?\b|culotte|calecon|\bslips?\b|t.?shirt|pyjama|pantalon|\bpulls?\b|vetement/, 'T'], [/chips|aperit|\bapero|cacahuete|pistache|cracker|bretzel|gressin/, 'F'], [/bonbon|friandise|chewing|sucette|guimauve|nougat/, 'Q'],
     [/\beaux?\b|\bjus\b|soda|coca|biere|\bvins?\b|sirop|limonade/, 'V'], [/\bgateau/, 'G'], [/yaourt|\blait(?!ue)|fromage|beurre|creme|oeuf/, 'C'], [/\bpains?\b|brioche|croissant|baguette/, 'A'], [/jambon|saucisse|saucisson|charcut|viande|poulet|steak|\broti/, 'B'], [/poisson|saumon|crevette|cabillaud/, 'P'], [/laitue|salade/, 'L'], [/\bcafe|\bthes?\b|cereale|biscuit|confiture|gouter|chocolat (en )?(poudre|chaud)/, 'G'], [/chocolat/, 'Q'], [/pile|ampoule|bougie|cadeau/, 'D']];
   // Produits déjà enregistrés dans leur ancien rayon : ils suivent le nouveau rangement, sauf si le rayon a été choisi à la main.
   const ANCIEN = { 'papier toilette': 'H', mouchoirs: 'H', chocolat: 'G', sucre: 'G', farine: 'G', jambon: 'C', chips: 'E', timbres: 'D' };
-  const rayonActuel = x => !x.c && ANCIEN[sansAccent(x.n)] === x.r ? devineRayon(x.n) : RAYONS[x.r] ? x.r : 'D';
-  function devineRayon(n) { const s = sansAccent(n), pr = PRODUITS.find(x => sansAccent(x.n) === s); if (pr) return pr.r; const ig = Object.values(ING).find(i => [i.un, i.des].some(x => sansAccent(x) === s) || s.length > 3 && sansAccent(i.des).startsWith(s.replace(/s$/, ''))); if (ig && ig.rayon !== 'X') return ig.rayon; const d = DEVINE.find(([x]) => x.test(s)); return d ? d[1] : ig ? 'E' : 'D'; }
+  const rayonActuel = x => !x.c && (ANCIEN[sansAccent(x.n)] === x.r || x.r === 'V' && /demineral|distillee/.test(sansAccent(x.n))) ? devineRayon(x.n) : RAYONS[x.r] ? x.r : 'D';
+  function devineRayon(n) { const s = sansAccent(n), choisi = Object.values(E().rec || {}).find(x => x?.c && RAYONS[x.r] && sansAccent(x.n) === s); if (choisi) return choisi.r; const pr = PRODUITS.find(x => sansAccent(x.n) === s); if (pr) return pr.r; const ig = Object.values(ING).find(i => [i.un, i.des].some(x => sansAccent(x) === s) || s.length > 3 && sansAccent(i.des).startsWith(s.replace(/s$/, ''))); if (ig && ig.rayon !== 'X') return ig.rayon; const d = DEVINE.find(([x]) => x.test(s)); return d ? d[1] : ig ? 'E' : 'D'; }
   const neuf = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   // ---------- Proposition de semaine ----------
@@ -334,7 +334,7 @@
     const rec = E().rec || {}, ids = Object.keys(rec).filter(i => rec[i]?.n).sort((a, b) => rec[a].n.localeCompare(rec[b].n, 'fr')), p = P(), noms = new Set(ids.map(i => sansAccent(rec[i].n))), q = sansAccent(rechercheProduit);
     return `<h2>Produits récurrents</h2><p>Ils reviennent tout seuls dans la liste, au rythme que tu choisis. Le compteur repart quand tu les coches.</p>
     <form class="ajouter" data-form="rec"><label class="cache" for="nrec">Nouveau produit</label><input id="nrec" name="n" placeholder="Shampoing, café, lessive…" autocomplete="off" maxlength="60"><button class="bouton" aria-label="Ajouter">${icone('plus')}</button></form>
-    ${ids.length ? `<ul class="recurrents">${ids.map(i => { const x = rec[i], ici = estDu(x, p); return `<li><div><b>${h(x.n)}</b><button class="petit" data-act="oter-rec" data-k="${h(i)}" aria-label="Supprimer ${h(x.n)}">${icone('croix')}</button></div><div><select data-rec="${h(i)}" aria-label="Rythme de ${h(x.n)}">${options(FREQ, x.f)}</select><button class="puce" data-act="rec-ici" data-k="${h(i)}" aria-pressed="${ici}">${ici ? 'Dans la liste' : 'Ajouter à la liste'}</button></div></li>`; }).join('')}</ul>` : ''}
+    ${ids.length ? `<ul class="recurrents">${ids.map(i => { const x = rec[i], ici = estDu(x, p); return `<li><div><b>${h(x.n)}</b><button class="petit" data-act="oter-rec" data-k="${h(i)}" aria-label="Supprimer ${h(x.n)}">${icone('croix')}</button></div><div><select data-rec="${h(i)}" aria-label="Rythme de ${h(x.n)}">${options(FREQ, x.f)}</select><button class="puce" data-act="rec-ici" data-k="${h(i)}" aria-pressed="${ici}">${ici ? 'Dans la liste' : 'Ajouter à la liste'}</button></div><label>Rayon<select data-rec-rayon="${h(i)}" aria-label="Rayon de ${h(x.n)}">${options(Object.fromEntries(rayonsVus.map(r => [r, RAYONS[r]])), rayonActuel(x))}</select></label></li>`; }).join('')}</ul>` : ''}
     <h3>Idées à ajouter d’un geste</h3>${rayonsVus.map(r => { const xs = PRODUITS.filter(x => x.r === r && !noms.has(sansAccent(x.n)) && sansAccent(x.n).includes(q)); return xs.length ? `<h4>${RAYONS[r]}</h4><div class="puces libre">${xs.map(x => `<button class="puce" data-act="idee" data-n="${h(x.n)}">${h(x.n)}</button>`).join('')}</div>` : ''; }).join('')}`;
   }
 
@@ -602,6 +602,7 @@
     const t = e.target;
     if (t.dataset.tour) return maj({ ['reg/tour/' + t.dataset.tour]: t.value.trim().slice(0, 60) || null });
     if (t.dataset.reg) { periode = null; maj({ ['reg/' + t.dataset.reg]: +t.value }); }
+    else if (t.dataset.recRayon) { const k = t.dataset.recRayon; maj({ [`rec/${k}/r`]: t.value, [`rec/${k}/c`]: 1 }); dire(`${E().rec[k].n} : rayon ${RAYONS[t.value]}`); }
     else if (t.dataset.rec) { maj({ [`rec/${t.dataset.rec}/f`]: +t.value }); remplir(); }
     else if (t.id === 'cuisine') { filtre.cuisine = t.value; filtrer(); }
     else if (t.id === 'refaire') { compo.refaire = t.checked; remplir(); }
@@ -631,8 +632,10 @@
   // Une appli installée peut rester des jours en mémoire : à chaque retour à l'écran, on cherche une nouvelle version.
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     const avant = !!navigator.serviceWorker.controller; let aJour = false;
-    const recharger = () => { if (document.getElementById('ouverture')) return setTimeout(recharger, 400); if (aJour && !D.open && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) location.reload(); };
-    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { const voir = () => { if (!document.hidden) { recharger(); r.update().catch(() => { }); } }; voir(); document.addEventListener('visibilitychange', voir); setInterval(voir, 18e5); }).catch(e => console.warn(e));
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (avant) { aJour = true; recharger(); } }); D.addEventListener('close', () => setTimeout(recharger, 300));
+    const recharger = () => { if (!aJour || D.open || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return false; location.reload(); return true; };
+    // La nouvelle version se charge sans que l'écran saute : sous le dessin d'ouverture, sinon quand l'appli passe à l'arrière-plan.
+    window.rechargerSousLeDessin = recharger;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { const voir = () => { if (document.hidden) recharger(); else r.update().catch(() => { }); }; voir(); document.addEventListener('visibilitychange', voir); setInterval(voir, 18e5); }).catch(e => console.warn(e));
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (avant) { aJour = true; if (document.hidden) recharger(); } });
   }
 })();
