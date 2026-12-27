@@ -98,5 +98,5 @@
     const i = z.querySelector('.avance i'), l = i?.getBoundingClientRect().width;
     if (i && m.avance !== undefined && Math.abs(l - m.avance) > .5) jouer(i, { width: [m.avance + 'px', l + 'px'] }, 520, 0, 0, REBOND);
   }
-  window.MOUVEMENT = { mesurer, rejouer };
+  window.MOUVEMENT = { mesurer, rejouer, jouer, cocher, REBOND };
 })();

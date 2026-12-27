@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 24;
+  const VERSION = 25;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -283,31 +283,31 @@
     <section class="bloc"><h2>Mise à jour</h2><p>Version ${VERSION}, ${RECETTES.length} recettes dans la base. L’appli se met à jour toute seule quand tu l’ouvres.</p><div class="actions"><button class="bouton second" data-act="actualiser">${icone('boucle')} Mettre à jour maintenant</button></div></section>`;
   }
   const VUES = { semaine: vueSemaine, recettes: vueRecettes, courses: vueCourses, mots: vueMots, foyer: vueFoyer };
-  let semaine0; // écran et semaine du dernier dessin
+  let semaine0, periode0; // écran et semaine du dernier dessin
   function afficher(haut) {
     majRecettes();
     const glisse = ['.tuiles', '.puces', '.fidelite'].map(c => [c, $('#vue ' + c)?.scrollLeft || 0]);
     const a = document.activeElement, id = a?.id, sel = id && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? [a.value, a.selectionStart] : null, placard = $('#placard')?.open;
     // Un texte en cours d'écriture survit à une mise à jour venue de l'autre téléphone, même sous une fenêtre.
     const textes = haut ? [] : [...document.querySelectorAll('#vue form input[id], #vue form textarea[id]')].map(x => [x.id, x.value]);
-    const semaine = vue + P(), traces = haut ? null : MOUVEMENT.mesurer($('#vue'), semaine0);
-    $('#vue').innerHTML = VUES[vue](); document.body.dataset.vue = vue; semaine0 = semaine;
+    const semaine = vue + P(), traces = haut ? null : MOUVEMENT.mesurer($('#vue'), semaine0), pose = ECRANS.avant($('#vue'), document.body.dataset.vue, periode0);
+    $('#vue').innerHTML = VUES[vue](); document.body.dataset.vue = vue; semaine0 = semaine; periode0 = P();
     if (!haut) glisse.forEach(([c, x]) => { const n = $('#vue ' + c); if (n) n.scrollLeft = x; });
     if (placard && $('#placard')) $('#placard').open = true;
     MOUVEMENT.rejouer($('#vue'), traces, semaine);
     textes.forEach(([i, v]) => { const n = document.getElementById(i); if (n && v && !n.value) n.value = v; });
     if (sel && !haut) { const n = document.getElementById(id); if (n && $('#vue').contains(n)) { n.value = sel[0]; n.focus(); try { n.setSelectionRange(sel[1], sel[1]); } catch { } } }
-    document.querySelectorAll('nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === vue)); observer(); point(); if (haut) scrollTo(0, 0); suivre();
+    document.querySelectorAll('nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === vue)); observer(); point(); if (haut) scrollTo(0, 0); ECRANS.apres($('#vue'), pose, vue, periode0); suivre();
   }
   const point = () => { const s = etatSynchro(); $('#etat').className = s[0]; $('#etat').textContent = MEMOIRE.foyer ? s[1] : ''; };
   let oeil; function observer() { oeil?.disconnect(); const s = $('#suite'); if (!s) return; oeil = new IntersectionObserver(e => { if (e[0].isIntersecting) { nbVues += 24; $('#resultats').innerHTML = resultats(); observer(); } }, { rootMargin: '600px' }); oeil.observe(s); }
 
   // ---------- Panneau ----------
   const D = $('#panneau'); let panneau = null;
-  function ouvrirPanneau(fn, large) { panneau = fn; D.className = large ? 'large' : ''; remplir(); if (!D.open) { D.showModal(); tracer(); } D.scrollTop = 0; suivre(); }
+  function ouvrirPanneau(fn, large) { panneau = fn; D.className = large ? 'large' : ''; remplir(); if (!D.open) { D.showModal(); tracer(); ECRANS.ouvrir(D); } D.scrollTop = 0; suivre(); }
   const remplir = () => { D.classList.toggle('clair', panneau === panCarte || panneau === panInviter); D.innerHTML = `<button class="rond fermer" data-act="fermer" aria-label="Fermer">${icone('croix')}</button>${panneau()}`; if (D.open) tracer(); };
-  const fermer = () => D.close(); D.addEventListener('close', () => { arretScan(); panneau = null; D.innerHTML = ''; }); D.addEventListener('click', e => { if (e.target === D) fermer(); });
-  let bulle; function dire(t) { const b = $('#bulle'); b.textContent = t; if (b.showPopover) { try { b.hidePopover(); b.showPopover(); } catch { } } b.classList.add('vu'); clearTimeout(bulle); bulle = setTimeout(() => { b.classList.remove('vu'); try { b.hidePopover(); } catch { } }, 2800); }
+  const fermer = () => { ECRANS.fermer(D); D.close(); }; D.addEventListener('close', () => { arretScan(); panneau = null; D.innerHTML = ''; }); D.addEventListener('click', e => { if (e.target === D) fermer(); });
+  let bulle; function dire(t) { const b = $('#bulle'); b.textContent = t; if (b.showPopover) { try { b.hidePopover(); b.showPopover(); } catch { } } ECRANS.bulle(b); b.classList.add('vu'); clearTimeout(bulle); bulle = setTimeout(() => { b.classList.remove('vu'); try { b.hidePopover(); } catch { } }, 2800); }
 
   let fiche = null;
   function panFiche() {

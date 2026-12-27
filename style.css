@@ -75,6 +75,17 @@ input::placeholder,textarea::placeholder{color:var(--doux)}
 .bouton.second{--cote:color-mix(in srgb,var(--bleu-pale) 84%,var(--bleu));box-shadow:inset 0 1px 0 rgb(255 255 255/.4),0 3px 0 var(--cote),0 7px 12px -7px rgb(8 12 26/.28)}
 .bouton:active,.bouton.second:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgb(255 255 255/.1),0 0 0 var(--cote),0 1px 2px rgb(8 12 26/.3);transition-duration:.07s}
 .rayon{box-shadow:0 1px 2px rgb(8 12 26/.05),0 12px 22px -14px rgb(8 12 26/.28)}.rond{box-shadow:0 2px 0 var(--trait),0 6px 10px -5px rgb(8 12 26/.25);transition:transform .32s var(--ressort)}.rond:active{transform:translateY(2px)}
+:root{--pose:0 1px 2px rgb(8 12 26/.05),0 10px 18px -13px rgb(8 12 26/.3)}main{overflow-x:clip}
+.jour,.bloc,.une,.menu-fete,.rien,.recette .image,.choisir{box-shadow:var(--pose)}.jour.passe{box-shadow:none}
+.plat,.puce,.mini,.recette .image,.tuiles span,.fav .ic,.menu-fete,.une,.vide{transition:transform .32s var(--ressort)}
+.plat:active,.une:active,.menu-fete:active,.vide:active{transform:scale(.975)}.puce:active,.mini:active{transform:scale(.94)}.recette .ouvre:active .image,.tuiles button:active span{transform:scale(.94)}.fav:active .ic{transform:scale(.8)}
+.plat{box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 2px 0 color-mix(in srgb,var(--nappe) 88%,var(--encre))}.puce,.tuiles span,.fav{box-shadow:0 2px 0 var(--trait),0 5px 9px -6px rgb(8 12 26/.3)}.puce[aria-pressed=true]{box-shadow:0 2px 0 color-mix(in srgb,var(--bleu) 72%,#000)}
+.mini{box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 8px 14px -7px rgb(8 12 26/.45)}.mini.ajout{box-shadow:none}.mots li{box-shadow:var(--pose)}
+nav{box-shadow:0 -10px 24px -16px rgb(8 12 26/.35)}.segments{position:relative;isolation:isolate;box-shadow:inset 0 2px 4px rgb(8 12 26/.1)}
+.segments [aria-pressed=true],.pastille{box-shadow:0 2px 5px -1px rgb(8 12 26/.35)}
+.pastille{position:absolute;z-index:-1;border-radius:12px;background:var(--bleu-pale);pointer-events:none}nav .pastille{box-shadow:none}.segments .pastille{background:var(--bleu);border-radius:10px}.sous-pastille{background:none!important;box-shadow:none!important}
+.vol{position:fixed;inset:auto;margin:0;padding:0;border:0;background:none;overflow:visible;transform-origin:0 0;pointer-events:none}.vol svg{display:block;width:100%;height:100%}
+.sortie{position:fixed;margin:0;z-index:41;overflow:hidden;animation:none!important}.voile{position:fixed;inset:0;z-index:40;background:rgb(8 12 26/.55);pointer-events:none}
 .boite{box-shadow:inset 0 2px 3px rgb(8 12 26/.16)}.fait .boite{box-shadow:inset 0 1px 0 rgb(255 255 255/.3),0 2px 4px -1px rgb(8 12 26/.35)}
 .se-barre{position:relative;text-decoration-color:transparent!important}.barre{position:absolute;left:0;height:1.5px;background:currentColor;transform-origin:0 50%}
 .roule{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom}.roule::before{content:attr(data-avant);position:absolute;right:0;top:0}.roule>span{display:block}
@@ -99,7 +110,7 @@ select.puce{width:auto;max-width:210px;min-height:42px;padding:7px 12px;border-r
 .aide{font-size:14px;color:var(--doux);margin-top:10px}.pied{text-align:center;color:var(--doux);font-size:14px}
 .pas{display:flex;align-items:center;gap:4px;border:1px solid var(--trait);border-radius:24px;padding:2px}.pas button{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:var(--bleu)}.pas b{min-width:28px;text-align:center;white-space:nowrap}
 dialog{border:0;padding:24px 18px calc(18px + env(safe-area-inset-bottom));margin:auto 0 0;width:100%;max-width:none;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;background:var(--carte);color:var(--encre)}
-dialog::backdrop{background:rgb(8 12 26/.55)}dialog[open]{animation:monte .24s cubic-bezier(.2,.8,.2,1)}@keyframes monte{from{transform:translateY(40px);opacity:0}}
+dialog::backdrop{background:rgb(8 12 26/.55)}dialog[open]{animation:monte .42s cubic-bezier(.3,1.35,.5,1);box-shadow:0 60px 0 var(--carte),0 -14px 40px -10px rgb(8 12 26/.3)}#panneau{animation:none}dialog::backdrop{animation:voile .22s}@keyframes voile{from{opacity:0}}@keyframes monte{from{transform:translateY(40px);opacity:0}}
 dialog>h2{padding-right:54px;font-size:25px;margin-bottom:8px}dialog>p{color:var(--doux)}dialog>h3{margin-top:22px}
 .fermer{position:absolute;right:14px;top:14px;z-index:2}
 .bas{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));display:flex;gap:8px;background:var(--carte);padding:14px 0 calc(18px + env(safe-area-inset-bottom));margin:14px 0 calc(-18px - env(safe-area-inset-bottom))}.bas .bouton{flex:1 1 auto;padding-inline:12px}
