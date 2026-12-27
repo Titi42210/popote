@@ -3,7 +3,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // À changer en même temps que CACHE dans sw.js.
-  const VERSION = 22;
+  const VERSION = 23;
   const E = () => MEMOIRE.etat, maj = c => MEMOIRE.modifier(c);
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   const FREQ = { 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 8: 'Tous les 2 mois', 12: 'Tous les 3 mois', 0: 'Seulement quand je le demande' };
@@ -171,9 +171,9 @@
   const ligne = x => `<li class="${x.fait ? 'fait' : ''}"><button data-act="cocher" data-t="${x.type}" data-k="${h(x.cle)}" aria-pressed="${x.fait}"><span class="boite">${icone('coche')}</span><span class="txt"><b>${h(x.nom)}</b>${x.note && !x.fait ? `<small>${h(x.note)}</small>` : ''}</span><em>${h(x.q)}</em></button>${x.type === 'p' && !x.fait ? `<button class="petit" data-act="produit" data-k="${h(x.cle)}" aria-label="Modifier ${h(x.nom)}">${icone('crayon')}</button>` : ''}${x.type === 'p' ? `<button class="petit" data-act="oter-plus" data-k="${h(x.cle)}" aria-label="Retirer ${h(x.nom)}">${icone('croix')}</button>` : ''}</li>`;
   function corpsListe(l) {
     if (!l.items.length && !l.placard.length) return `<div class="rien"><p>La liste se remplit toute seule dès que tu ajoutes un repas à la semaine.</p></div>`;
-    return `<div class="avance" role="img" aria-label="${l.faits} sur ${l.items.length}"><i style="width:${l.items.length ? l.faits / l.items.length * 100 : 0}%"></i></div><p class="compte">${l.faits} sur ${l.items.length} dans le chariot</p>
-    ${rayonsVus.filter(r => l.items.some(x => x.r === r)).map(r => { const xs = l.items.filter(x => x.r === r); return `<section class="rayon${xs.every(x => x.fait) ? ' fini' : ''}"><h3>${RAYONS[r]}<span>${xs.filter(x => !x.fait).length || 'fini'}</span></h3><ul>${xs.map(ligne).join('')}</ul></section>`; }).join('')}
-    ${l.placard.length ? `<details class="rayon" id="placard"><summary>${RAYONS.X}<span>${l.placard.filter(x => !x.fait).length}</span></summary><ul>${l.placard.map(ligne).join('')}</ul></details>` : ''}`;
+    return `<div class="avance" role="img" aria-label="${l.faits} sur ${l.items.length}"><i style="width:${l.items.length ? l.faits / l.items.length * 100 : 0}%"></i></div><p class="compte"><span>${l.faits}</span> sur ${l.items.length} dans le chariot</p>
+    ${rayonsVus.filter(r => l.items.some(x => x.r === r)).map(r => { const xs = l.items.filter(x => x.r === r); return `<section class="rayon${xs.every(x => x.fait) ? ' fini' : ''}" data-r="${r}"><h3>${RAYONS[r]}<span>${xs.filter(x => !x.fait).length || 'fini'}</span></h3><ul>${xs.map(ligne).join('')}</ul></section>`; }).join('')}
+    ${l.placard.length ? `<details class="rayon" id="placard" data-r="X"><summary>${RAYONS.X}<span>${l.placard.filter(x => !x.fait).length}</span></summary><ul>${l.placard.map(ligne).join('')}</ul></details>` : ''}`;
   }
   const cartesLocales = () => MEMOIRE.lire('popote-cartes', {}), toutesCartes = () => ({ ...(E().cartes || {}), ...cartesLocales() });
   function vueCourses() {
@@ -283,15 +283,18 @@
     <section class="bloc"><h2>Mise à jour</h2><p>Version ${VERSION}, ${RECETTES.length} recettes dans la base. L’appli se met à jour toute seule quand tu l’ouvres.</p><div class="actions"><button class="bouton second" data-act="actualiser">${icone('boucle')} Mettre à jour maintenant</button></div></section>`;
   }
   const VUES = { semaine: vueSemaine, recettes: vueRecettes, courses: vueCourses, mots: vueMots, foyer: vueFoyer };
+  let semaine0; // écran et semaine du dernier dessin
   function afficher(haut) {
     majRecettes();
     const glisse = ['.tuiles', '.puces', '.fidelite'].map(c => [c, $('#vue ' + c)?.scrollLeft || 0]);
     const a = document.activeElement, id = a?.id, sel = id && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? [a.value, a.selectionStart] : null, placard = $('#placard')?.open;
     // Un texte en cours d'écriture survit à une mise à jour venue de l'autre téléphone, même sous une fenêtre.
     const textes = haut ? [] : [...document.querySelectorAll('#vue form input[id], #vue form textarea[id]')].map(x => [x.id, x.value]);
-    $('#vue').innerHTML = VUES[vue](); document.body.dataset.vue = vue;
+    const semaine = vue + P(), traces = haut ? null : MOUVEMENT.mesurer($('#vue'), semaine0);
+    $('#vue').innerHTML = VUES[vue](); document.body.dataset.vue = vue; semaine0 = semaine;
     if (!haut) glisse.forEach(([c, x]) => { const n = $('#vue ' + c); if (n) n.scrollLeft = x; });
     if (placard && $('#placard')) $('#placard').open = true;
+    MOUVEMENT.rejouer($('#vue'), traces, semaine);
     textes.forEach(([i, v]) => { const n = document.getElementById(i); if (n && v && !n.value) n.value = v; });
     if (sel && !haut) { const n = document.getElementById(id); if (n && $('#vue').contains(n)) { n.value = sel[0]; n.focus(); try { n.setSelectionRange(sel[1], sel[1]); } catch { } } }
     document.querySelectorAll('nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === vue)); observer(); point(); if (haut) scrollTo(0, 0); suivre();
